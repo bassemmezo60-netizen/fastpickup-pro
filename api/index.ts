@@ -1,5 +1,11 @@
 import { getApiApp } from '../server/app.js';
 
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 const app = getApiApp();
 
 export default function handler(req: any, res: any) {
