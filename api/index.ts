@@ -1,3 +1,8 @@
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
 import { getApiApp } from '../server/app.js';
 
 export const config = {
