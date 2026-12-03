@@ -221,15 +221,14 @@ function readDb(): DatabaseState {
 
 function writeDb(state: DatabaseState, skipCloudSnapshot = false): void {
   inMemoryDb = state;
-  ensureDirs();
   try {
+    ensureDirs();
     const tempFile = `${DB_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.writeFileSync(tempFile, JSON.stringify(state, null, 2), 'utf8');
     fs.renameSync(tempFile, DB_FILE);
   } catch {
     // Ephemeral disk writes are best-effort in serverless environments; Supabase Postgres is authoritative
-  }
-  if (!skipCloudSnapshot) {
+  }  if (!skipCloudSnapshot) {
     scheduleDatabaseStateSyncToSupabase(state);
   }
 }
