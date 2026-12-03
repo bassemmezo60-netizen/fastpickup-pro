@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FastPickup - نظام سحب البيك أب ومتابعة المناديب</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.6); border-radius: 9999px; }
+    .leaflet-container { background: #0f172a !important; font-family: 'Cairo', sans-serif !important; }
+    .leaflet-popup-content-wrapper { background: #0f172a !important; color: #fff !important; border-radius: 12px !important; border: 1px solid #334155 !important; }
+    .leaflet-popup-tip { background: #0f172a !important; }
+    @keyframes laserSweep { 0% { top: 5%; opacity: 0.8; } 50% { top: 90%; opacity: 1; } 100% { top: 5%; opacity: 0.8; } }
+    .animate-laser { animation: laserSweep 2s infinite ease-in-out; }
+  </style>
+<script src="/_aistudio-iframe.js?v=1f94f900"></script></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased select-none">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-600 to-cyan-500 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">
+          🚚
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-xl bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+              FastPickup
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+              برنامج مستقل أصلي
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">منظومة سحب البيك أب ومتابعة المناديب لحظياً</p>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="hidden lg:flex items-center gap-4 bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-slate-700/60 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+          <span class="text-slate-400">في الانتظار:</span>
+          <span id="stat-pending" class="font-bold text-amber-300 font-mono">1</span>
+        </div>
+        <div class="w-px h-3.5 bg-slate-700"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span class="text-slate-400">قيد السحب:</span>
+          <span id="stat-progress" class="font-bold text-blue-300 font-mono">3</span>
+        </div>
+        <div class="w-px h-3.5 bg-slate-700"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-slate-400">تم الاستلام:</span>
+          <span id="stat-done" class="font-bold text-emerald-300 font-mono">2</span>
+        </div>
+      </div>
+
+      <!-- Role Switcher -->
+      <div class="flex items-center gap-2">
+        <div class="flex p-1 bg-slate-950 rounded-xl border border-slate-800">
+          <button id="btn-role-admin" onclick="switchRole('admin')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow">
+            🏢 لوحة المدير
+          </button>
+          <button id="btn-role-courier" onclick="switchRole('courier')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+            📱 موبايل المندوب
+          </button>
+        </div>
+
+        <!-- Courier Selector for mobile view -->
+        <select id="courier-select" onchange="changeCourier(this.value)" class="hidden sm:block bg-slate-800 text-cyan-300 text-xs border border-slate-700 rounded-lg px-2 py-1.5 outline-none font-medium">
+          <!-- Injected via JS -->
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- VIEW 1: ADMIN CONTROL TOWER -->
+    <div id="view-admin" class="space-y-6">
+      
+      <!-- Top KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-right">
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <span class="text-xs text-slate-400 block">إجمالي عمليات البيك أب</span>
+          <span id="kpi-total" class="text-2xl font-black text-white font-mono block mt-1">6</span>
+          <span class="text-[10px] text-slate-500">اليوم في القاهرة الكبرى</span>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <span class="text-xs text-amber-400 block">في الانتظار (لم يُسند)</span>
+          <span id="kpi-pending" class="text-2xl font-black text-amber-300 font-mono block mt-1">1</span>
+          <span class="text-[10px] text-amber-400/80">يحتاج إسناد لمندوب</span>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <span class="text-xs text-cyan-400 block">قيد السحب الآن</span>
+          <span id="kpi-progress" class="text-2xl font-black text-cyan-300 font-mono block mt-1">3</span>
+          <span class="text-[10px] text-cyan-400/80">مناديب على الطريق</span>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <span class="text-xs text-emerald-400 block">تم سحبها بالمركبة</span>
+          <span id="kpi-picked" class="text-2xl font-black text-emerald-400 font-mono block mt-1">1</span>
+          <span class="text-[10px] text-emerald-400/80">ممسوحة وموقعة</span>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800">
+          <span class="text-xs text-teal-400 block">وُرّدت لمخزن الهاب</span>
+          <span id="kpi-hub" class="text-2xl font-black text-teal-300 font-mono block mt-1">1</span>
+          <span class="text-[10px] text-teal-400/80">جاهزة لخطوط التوزيع</span>
+        </div>
+      </div>
+
+      <!-- Quick Dispatch Bar: "ارمي عنوان لتاجر" -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 rounded-2xl p-5 border border-slate-700/80 shadow-2xl relative">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🚀</span>
+            <div>
+              <h3 class="font-black text-sm sm:text-base text-white">إسناد وتوجيه عنوان بيك أب لمندوب ("ارمي عنوان")</h3>
+              <p className="text-xs text-slate-400">وجه عنوان التاجر فوراً لهاتف المندوب على الأرض</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            إسناد لحظي مباشر
+          </span>
+        </div>
+
+        <form id="quick-dispatch-form" onsubmit="handleQuickDispatch(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end text-right">
+          <div class="md:col-span-4 space-y-1">
+            <label class="text-xs font-semibold text-slate-300">اسم المتجر / التاجر:</label>
+            <input type="text" id="disp-store" placeholder="مثال: براند النور فاشن" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label class="text-xs font-semibold text-slate-300">العنوان بالتفصيل:</label>
+            <input type="text" id="disp-address" placeholder="شارع عباس العقاد عمارة 15 الدور 2" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="md:col-span-2 space-y-1">
+            <label class="text-xs font-semibold text-slate-300">الطرود المتوقعة:</label>
+            <input type="number" id="disp-parcels" min="1" value="8" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-emerald-500">
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label class="text-xs font-semibold text-slate-300">إسناد للمندوب:</label>
+            <select id="disp-courier" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+              <!-- Injected via JS -->
+            </select>
+          </div>
+
+          <div class="md:col-span-12 pt-2">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs shadow-lg shadow-emerald-700/30 transition">
+              إرسال العنوان للمندوب الآن على هاتفه 🚀
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Kanban Pipeline Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-right">
+        <!-- Col 1: Pending & Assigned -->
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-amber-300">في الانتظار ومسند 📥</span>
+            <span id="col-count-pending" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">0</span>
+          </div>
+          <div id="col-pending" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+        </div>
+
+        <!-- Col 2: On Way / Arrived -->
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-blue-300">في الطريق وعند التاجر 📍</span>
+            <span id="col-count-progress" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">0</span>
+          </div>
+          <div id="col-progress" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+        </div>
+
+        <!-- Col 3: Picked up -->
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-emerald-300">تم السحب بالمركبة ✅</span>
+            <span id="col-count-picked" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">0</span>
+          </div>
+          <div id="col-picked" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+        </div>
+
+        <!-- Col 4: Delivered to Hub -->
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-800 flex flex-col space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-teal-300">تم التوريد للمخزن 🏬</span>
+            <span id="col-count-hub" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">0</span>
+          </div>
+          <div id="col-hub" class="space-y-3 flex-1 overflow-y-auto max-h-[500px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: COURIER MOBILE VIEW -->
+    <div id="view-courier" class="hidden flex flex-col items-center justify-center">
+      <div class="w-full max-w-md bg-slate-900 rounded-[32px] border-[6px] border-slate-800 p-4 shadow-2xl space-y-4 text-right">
+        
+        <!-- Mobile Profile Bar -->
+        <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img id="courier-avatar" src="" class="w-11 h-11 rounded-full object-cover ring-2 ring-cyan-500">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="courier-name" class="font-bold text-sm text-white"></span>
+                <span id="courier-code" class="text-[10px] font-mono bg-cyan-950 px-1.5 py-0.2 rounded text-cyan-400 border border-cyan-800"></span>
+              </div>
+              <span id="courier-plate" class="text-[11px] text-slate-400"></span>
+            </div>
+          </div>
+          <span class="text-[11px] text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">متصل 🟢</span>
+        </div>
+
+        <!-- Interactive Route Map -->
+        <div class="rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+          <div class="bg-slate-950 px-3 py-2 flex items-center justify-between text-xs border-b border-slate-800">
+            <span class="font-bold text-white flex items-center gap-1">🗺️ خريطة خط سير المندوب</span>
+            <span class="text-[10px] text-cyan-400 font-mono">LIVE MAP</span>
+          </div>
+          <div id="courier-map" style="height: 200px;" class="w-full bg-slate-950"></div>
+        </div>
+
+        <!-- Courier Task Cards Container -->
+        <div class="space-y-3">
+          <span class="text-xs font-bold text-slate-300 block">مهام البيك أب اليومية المسندة إليك:</span>
+          <div id="courier-tasks-list" class="space-y-3">
+            <!-- Dynamic Cards Injected -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PICKUP EXECUTION MODAL -->
+  <div id="modal-exec" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-5 space-y-4 text-right">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="exec-store" class="font-bold text-sm text-white">فحص واستلام الشحنات</h3>
+        <button onclick="closeModal('modal-exec')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs text-slate-300 block">أدخل أو امسح كود الشحنة (Barcode):</label>
+        <div class="flex gap-2">
+          <input type="text" id="exec-barcode-input" placeholder="امسح الباركود أو اكتب الكود" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+          <button onclick="addBarcodeManual()" class="px-3 py-2 bg-cyan-600 rounded-xl text-xs font-bold text-white">إضافة</button>
+        </div>
+        <button onclick="quickScanParcel()" class="w-full py-1.5 rounded-lg bg-slate-800 text-cyan-300 text-xs font-medium border border-slate-700">
+          ⚡ مسح طرد سريع تلقائي (+1)
+        </button>
+      </div>
+
+      <!-- Scanned Barcodes List -->
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+        <span class="text-[11px] text-slate-400 block">الشحنات الممسوحة:</span>
+        <div id="exec-scanned-list" class="max-h-24 overflow-y-auto flex flex-wrap gap-1 font-mono text-[10px] text-cyan-300"></div>
+      </div>
+
+      <!-- Signature Pad -->
+      <div class="space-y-1">
+        <label class="text-xs text-slate-300 block">توقيع التاجر الإلكتروني باللمس ✍️:</label>
+        <div class="border border-slate-700 bg-white rounded-xl overflow-hidden">
+          <canvas id="signature-canvas" width="380" height="100" class="w-full h-24 touch-none cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closeModal('modal-exec')" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">إلغاء</button>
+        <button onclick="confirmCompletePickup()" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md">
+          تأكيد الاستلام وإصدار الإيصال ✅
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="modal-receipt" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-2xl p-5 space-y-4 text-right">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-bold text-sm text-white">إيصال استلام بيك أب رسمي 🧾</h3>
+        <button onclick="closeModal('modal-receipt')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="receipt-content" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs"></div>
+      <div class="flex gap-2">
+        <button id="btn-receipt-whatsapp" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1">
+          مشاركة الإيصال بالواتساب 💬
+        </button>
+        <button onclick="closeModal('modal-receipt')" class="py-2 px-4 rounded-xl bg-slate-800 text-slate-300 text-xs">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIC & SCRIPTS -->
+  <script>
+    // Initial Couriers
+    const COURIERS = [
+      { id: 'c1', name: 'كابتن أحمد سامي', code: 'C-101', phone: '01012345678', vehiclePlate: 'ط ص ع 4821', zone: 'مدينة نصر ومصر الجديدة', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80', lat: 30.0570, lng: 31.3410 },
+      { id: 'c2', name: 'كابتن محمود إبراهيم', code: 'C-102', phone: '01123456789', vehiclePlate: 'أ ب ج 9152', zone: 'المعادي والمقطم', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80', lat: 29.9620, lng: 31.2810 },
+      { id: 'c3', name: 'كابتن خالد عمر', code: 'C-103', phone: '01234567890', vehiclePlate: 'س ف ن 3317', zone: 'الدقي والمهندسين', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop&q=80', lat: 30.0540, lng: 31.2050 }
+    ];
+
+    // Initial Pickups Data
+    let pickups = JSON.parse(localStorage.getItem('fastpickup_standalone_data')) || [
+      { id: 'p1', code: 'PK-1081', storeName: 'براند تريند فاشن', address: '24 شارع عباس العقاد، مدينة نصر', phone: '01005544332', courierId: 'c1', expectedParcels: 14, actualParcels: 14, status: 'picked_up', receiptNo: 'REC-90412', lat: 30.0566, lng: 31.3361 },
+      { id: 'p2', code: 'PK-1082', storeName: 'ديجيتال زون للإلكترونيات', address: '18 شارع مصدق، المهندسين', phone: '01223344556', courierId: 'c3', expectedParcels: 8, actualParcels: 0, status: 'arrived', lat: 30.0382, lng: 31.2114 },
+      { id: 'p3', code: 'PK-1083', storeName: 'لافي بيوتي كوزمتكس', address: 'شارع 250 دجلة المعادي', phone: '01144556677', courierId: 'c2', expectedParcels: 22, actualParcels: 0, status: 'on_way', lat: 29.9585, lng: 31.2764 },
+      { id: 'p4', code: 'PK-1084', storeName: 'أحذية كازينو الجلدية', address: '15 ميدان روكسي، مصر الجديدة', phone: '01299881122', courierId: 'c1', expectedParcels: 9, actualParcels: 9, status: 'delivered_to_hub', receiptNo: 'REC-90399', lat: 30.0931, lng: 31.3149 },
+      { id: 'p5', code: 'PK-1085', storeName: 'هوم ديكور آرت', address: '42 شارع فيصل الرئيسي، الجيزة', phone: '01511223344', courierId: null, expectedParcels: 12, actualParcels: 0, status: 'pending', lat: 29.9984, lng: 31.1712 }
+    ];
+
+    let currentRole = 'admin';
+    let selectedCourierId = 'c1';
+    let currentExecTask = null;
+    let scannedCodes = [];
+    let leafletMap = null;
+
+    function saveState() {
+      localStorage.setItem('fastpickup_standalone_data', JSON.stringify(pickups));
+      renderAdmin();
+      renderCourier();
+    }
+
+    // Role Switch
+    function switchRole(role) {
+      currentRole = role;
+      if (role === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('view-courier').classList.add('hidden');
+        document.getElementById('btn-role-admin').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow';
+        document.getElementById('btn-role-courier').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      } else {
+        document.getElementById('view-admin').classList.add('hidden');
+        document.getElementById('view-courier').classList.remove('hidden');
+        document.getElementById('btn-role-courier').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow';
+        document.getElementById('btn-role-admin').className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+        setTimeout(initMap, 200);
+      }
+    }
+
+    function changeCourier(cId) {
+      selectedCourierId = cId;
+      renderCourier();
+      setTimeout(initMap, 200);
+    }
+
+    // Init Map
+    function initMap() {
+      const courier = COURIERS.find(c => c.id === selectedCourierId) || COURIERS[0];
+      const myTasks = pickups.filter(p => p.courierId === courier.id);
+
+      if (!leafletMap) {
+        leafletMap = L.map('courier-map', { zoomControl: false }).setView([courier.lat, courier.lng], 13);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(leafletMap);
+      } else {
+        leafletMap.setView([courier.lat, courier.lng], 13);
+      }
+
+      // Clear layers
+      leafletMap.eachLayer(layer => {
+        if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+          leafletMap.removeLayer(layer);
+        }
+      });
+
+      // Courier pin
+      L.marker([courier.lat, courier.lng]).addTo(leafletMap).bindPopup(`<b>${courier.name}</b><br>الموقع الحالي للمندوب`).openPopup();
+
+      const points = [[courier.lat, courier.lng]];
+      myTasks.forEach((t, i) => {
+        if (t.lat && t.lng) {
+          points.push([t.lat, t.lng]);
+          L.marker([t.lat, t.lng]).addTo(leafletMap).bindPopup(`<b>#${i+1} ${t.storeName}</b><br>${t.expectedParcels} طرد`);
+        }
+      });
+
+      if (points.length > 1) {
+        L.polyline(points, { color: '#0284c7', weight: 4, dashArray: '6,6' }).addTo(leafletMap);
+        leafletMap.fitBounds(L.latLngBounds(points), { padding: [20, 20] });
+      }
+    }
+
+    // Render Admin View
+    function renderAdmin() {
+      const pending = pickups.filter(p => p.status === 'pending' || p.status === 'assigned');
+      const progress = pickups.filter(p => p.status === 'on_way' || p.status === 'arrived');
+      const picked = pickups.filter(p => p.status === 'picked_up');
+      const hub = pickups.filter(p => p.status === 'delivered_to_hub');
+
+      // KPIs
+      document.getElementById('kpi-total').innerText = pickups.length;
+      document.getElementById('kpi-pending').innerText = pickups.filter(p => p.status === 'pending').length;
+      document.getElementById('kpi-progress').innerText = progress.length;
+      document.getElementById('kpi-picked').innerText = picked.length;
+      document.getElementById('kpi-hub').innerText = hub.length;
+
+      document.getElementById('stat-pending').innerText = pending.length;
+      document.getElementById('stat-progress').innerText = progress.length;
+      document.getElementById('stat-done').innerText = picked.length + hub.length;
+
+      // Col counts
+      document.getElementById('col-count-pending').innerText = pending.length;
+      document.getElementById('col-count-progress').innerText = progress.length;
+      document.getElementById('col-count-picked').innerText = picked.length;
+      document.getElementById('col-count-hub').innerText = hub.length;
+
+      // Columns HTML
+      const renderCard = (p) => {
+        const c = COURIERS.find(x => x.id === p.courierId);
+        return `
+          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-mono font-bold text-cyan-300">${p.code}</span>
+              <span class="text-[10px] text-slate-400 font-mono">${p.expectedParcels} طرد</span>
+            </div>
+            <h4 class="font-bold text-xs text-white">${p.storeName}</h4>
+            <p class="text-[11px] text-slate-400 truncate">${p.address}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-900 text-xs">
+              <span class="text-[10px] text-emerald-400">${c ? c.name : 'لم يسند بعد'}</span>
+              ${!c ? `
+                <select onchange="assignCourier('${p.id}', this.value)" class="bg-slate-800 text-[10px] text-amber-300 rounded px-1.5 py-0.5">
+                  <option disabled selected>+ إسناد</option>
+                  ${COURIERS.map(cr => `<option value="${cr.id}">${cr.name}</option>`).join('')}
+                </select>
+              ` : ''}
+              ${p.status === 'picked_up' ? `
+                <button onclick="deliverToHub('${p.id}')" class="text-[10px] bg-teal-900/60 text-teal-300 px-2 py-0.5 rounded border border-teal-700">توريد للهاب</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('col-pending').innerHTML = pending.map(renderCard).join('') || '<div class="text-xs text-slate-500 text-center py-4">لا توجد شحنات</div>';
+      document.getElementById('col-progress').innerHTML = progress.map(renderCard).join('') || '<div class="text-xs text-slate-500 text-center py-4">لا توجد شحنات</div>';
+      document.getElementById('col-picked').innerHTML = picked.map(renderCard).join('') || '<div class="text-xs text-slate-500 text-center py-4">لا توجد شحنات</div>';
+      document.getElementById('col-hub').innerHTML = hub.map(renderCard).join('') || '<div class="text-xs text-slate-500 text-center py-4">لا توجد شحنات</div>';
+    }
+
+    // Render Courier View
+    function renderCourier() {
+      const courier = COURIERS.find(c => c.id === selectedCourierId) || COURIERS[0];
+      document.getElementById('courier-name').innerText = courier.name;
+      document.getElementById('courier-code').innerText = courier.code;
+      document.getElementById('courier-plate').innerText = courier.vehiclePlate + ' (' + courier.zone + ')';
+      document.getElementById('courier-avatar').src = courier.avatar;
+
+      const myTasks = pickups.filter(p => p.courierId === courier.id);
+
+      const html = myTasks.map((t, idx) => `
+        <div class="bg-slate-950 p-3.5 rounded-2xl border ${t.status === 'on_way' ? 'border-blue-500' : 'border-slate-800'} space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-mono font-bold text-cyan-300">#${idx+1} ${t.code}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              t.status === 'picked_up' ? 'bg-emerald-500/20 text-emerald-300' :
+              t.status === 'on_way' ? 'bg-blue-500/20 text-blue-300 animate-pulse' :
+              t.status === 'arrived' ? 'bg-purple-500/20 text-purple-300' : 'bg-slate-800 text-slate-400'
+            }">
+              ${t.status === 'picked_up' ? 'تم الاستلام ✅' : t.status === 'on_way' ? 'في الطريق 🚗' : t.status === 'arrived' ? 'وصلت لمقر التاجر 📍' : 'مسند'}
+            </span>
+          </div>
+
+          <h4 class="font-bold text-sm text-white">${t.storeName}</h4>
+          <p class="text-xs text-slate-300">${t.address}</p>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <a href="tel:${t.phone}" class="py-1.5 rounded-xl bg-slate-800 text-emerald-400 text-center font-bold">📞 اتصال</a>
+            <a href="https://wa.me/2${t.phone}" target="_blank" class="py-1.5 rounded-xl bg-slate-800 text-emerald-300 text-center font-bold">💬 واتساب</a>
+          </div>
+
+          <div class="pt-1">
+            ${t.status === 'assigned' ? `
+              <button onclick="updateStatus('${t.id}', 'on_way')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-bold text-xs">🚗 بدء التحرك للتاجر</button>
+            ` : t.status === 'on_way' ? `
+              <button onclick="updateStatus('${t.id}', 'arrived')" class="w-full py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">📍 وصلت لمقر التاجر</button>
+            ` : t.status === 'arrived' ? `
+              <button onclick="openExecModal('${t.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">📦 بدء فحص وعد الشحنات</button>
+            ` : `
+              <button onclick="openReceiptModal('${t.id}')" class="w-full py-1.5 rounded-xl bg-emerald-950 text-emerald-400 text-xs border border-emerald-800">عرض الإيصال 🧾</button>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('courier-tasks-list').innerHTML = html || '<div class="text-xs text-slate-500 text-center py-6">لا توجد مهام مسندة لك حالياً</div>';
+    }
+
+    // Actions
+    function assignCourier(taskId, courierId) {
+      const t = pickups.find(x => x.id === taskId);
+      if (t) {
+        t.courierId = courierId;
+        t.status = 'assigned';
+        saveState();
+      }
+    }
+
+    function updateStatus(taskId, status) {
+      const t = pickups.find(x => x.id === taskId);
+      if (t) {
+        t.status = status;
+        saveState();
+      }
+    }
+
+    function deliverToHub(taskId) {
+      const t = pickups.find(x => x.id === taskId);
+      if (t) {
+        t.status = 'delivered_to_hub';
+        saveState();
+      }
+    }
+
+    function handleQuickDispatch(e) {
+      e.preventDefault();
+      const store = document.getElementById('disp-store').value;
+      const addr = document.getElementById('disp-address').value;
+      const parcels = parseInt(document.getElementById('disp-parcels').value) || 5;
+      const courierId = document.getElementById('disp-courier').value;
+
+      const newTask = {
+        id: 'p' + Date.now(),
+        code: 'PK-' + Math.floor(1090 + Math.random() * 50),
+        storeName: store,
+        address: addr,
+        phone: '010' + Math.floor(10000000 + Math.random() * 90000000),
+        courierId: courierId,
+        expectedParcels: parcels,
+        actualParcels: 0,
+        status: 'assigned',
+        lat: 30.04 + Math.random() * 0.05,
+        lng: 31.23 + Math.random() * 0.08
+      };
+
+      pickups.unshift(newTask);
+      saveState();
+      document.getElementById('quick-dispatch-form').reset();
+      alert('تم إسناد العنوان بنجاح وتوجيهه إلى هاتف المندوب! 🚀');
+    }
+
+    // Execution Modal
+    function openExecModal(taskId) {
+      currentExecTask = pickups.find(x => x.id === taskId);
+      if (!currentExecTask) return;
+      scannedCodes = [];
+      document.getElementById('exec-store').innerText = currentExecTask.storeName + ' (' + currentExecTask.code + ')';
+      document.getElementById('exec-scanned-list').innerHTML = '';
+      document.getElementById('modal-exec').classList.remove('hidden');
+
+      // Init Signature Canvas
+      const canvas = document.getElementById('signature-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+
+      let drawing = false;
+      canvas.onmousedown = canvas.ontouchstart = (e) => { drawing = true; ctx.beginPath(); };
+      canvas.onmouseup = canvas.ontouchend = () => { drawing = false; };
+      canvas.onmousemove = canvas.ontouchmove = (e) => {
+        if (!drawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      };
+    }
+
+    function addBarcodeManual() {
+      const input = document.getElementById('exec-barcode-input');
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+      scannedCodes.push(code);
+      input.value = '';
+      renderScannedCodes();
+    }
+
+    function quickScanParcel() {
+      const code = 'SHP-' + Math.floor(100000 + Math.random() * 900000);
+      scannedCodes.push(code);
+      renderScannedCodes();
+    }
+
+    function renderScannedCodes() {
+      document.getElementById('exec-scanned-list').innerHTML = scannedCodes.map(c => `
+        <span class="bg-slate-900 border border-slate-700 px-1.5 py-0.5 rounded">${c}</span>
+      `).join('');
+    }
+
+    function confirmCompletePickup() {
+      if (!currentExecTask) return;
+      currentExecTask.actualParcels = scannedCodes.length || currentExecTask.expectedParcels;
+      currentExecTask.status = 'picked_up';
+      currentExecTask.receiptNo = 'REC-' + Math.floor(10000 + Math.random() * 90000);
+      saveState();
+      closeModal('modal-exec');
+      openReceiptModal(currentExecTask.id);
+      confetti({ particleCount: 60, spread: 60 });
+    }
+
+    function openReceiptModal(taskId) {
+      const t = pickups.find(x => x.id === taskId);
+      if (!t) return;
+      const courier = COURIERS.find(c => c.id === t.courierId);
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="border-b border-slate-800 pb-2 mb-2 flex justify-between items-center">
+          <span class="font-bold text-white">${t.storeName}</span>
+          <span class="font-mono text-emerald-400 font-bold">${t.receiptNo || 'REC'}</span>
+        </div>
+        <p class="text-slate-300">كود البيك أب: <b class="text-white">${t.code}</b></p>
+        <p class="text-slate-300">الطرود المستلمة: <b class="text-emerald-400 text-sm">${t.actualParcels} طرد</b></p>
+        <p class="text-slate-400">المندوب: ${courier ? courier.name : '-'}</p>
+        <p class="text-slate-400">العنوان: ${t.address}</p>
+      `;
+
+      const msg = encodeURIComponent(`*إيصال استلام بيك أب FastPickup*\nالمتجر: ${t.storeName}\nعدد الشحنات: ${t.actualParcels} طرد\nرقم الإيصال: ${t.receiptNo}`);
+      document.getElementById('btn-receipt-whatsapp').onclick = () => window.open(`https://wa.me/2${t.phone}?text=${msg}`, '_blank');
+      document.getElementById('modal-receipt').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Init App on load
+    window.onload = () => {
+      // populate courier dropdowns
+      const optHtml = COURIERS.map(c => `<option value="${c.id}">${c.name} (${c.zone})</option>`).join('');
+      document.getElementById('courier-select').innerHTML = optHtml;
+      document.getElementById('disp-courier').innerHTML = optHtml;
+
+      renderAdmin();
+      renderCourier();
+    };
+  </script>
+</body>
+</html>
