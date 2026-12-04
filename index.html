@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FastPickup ERP</title>
-<link rel="stylesheet" href="https://unpkg.com"/>
+<link rel="stylesheet" href="https://unpkg.com" />
 <script src="https://unpkg.com"></script>
 <script src="https://unpkg.com"></script>
 <script src="https://cloudflare.com"></script>
@@ -127,7 +127,7 @@ let me=null,users=[],ships=[],atts=[],areas=[],map1=null,map2=null,pinM=null,qrS
 const DEF_AREAS=["حدائق اكتوبر","الشيخ زايد","الصحراوي والخمائل والقرية الذكية","الحي 7 الي 12","المتميز وغرب سوميد","الحي 1 الي 6","فيصل","الهرم","حدائق الاهرام","ضواحي الجيزة بالجيزة","المهندسين والدقي","اوسيم والوراق","امبابة وبولاق","السادات","الصف","بني سويف","المنيا","الفيوم","القاهرة كلها","التجمعات","بدر","الشروق","كنسل كارفور","كنسل امان","كنسل امازون","بيك امان","كنسل توبي"];
 
 async function api(p,o={}){
-const r=await fetch(URL_SB+p,{method:o.method||'GET',headers:{...HDR,...(o.headers||{})},body:o.body});
+const URL_SB = 'https://supabase.co';
 if(!r.ok)throw new Error(await r.text());
 const t=await r.text();return t?JSON.parse(t):[];
 }
@@ -172,7 +172,8 @@ return `<tr><td><b>${s.tracking_number}</b></td><td>${users.find(x=>x.id===s.mer
 }).join('');
 }
 
-function renderAcc(){
+const r = await fetch('https://supabase.co' + path, { method: 'POST', headers: { 'apikey': KEY_SB, 'Authorization': 'Bearer ' + KEY_SB }, body: f });
+return r.ok ? 'https://supabase.co' + path : null;
 const list=ships.filter(s=>s.merchant_id===+accSel.value);
 accSum.textContent=`عدد الشحنات: ${list.length} | الإجمالي: ${list.reduce((a,b)=>a+Number(b.cod_amount||0),0)} ج.م`;
 tblAcc.innerHTML=list.map(s=>`<tr><td><b>${s.tracking_number}</b></td><td>${s.operation_type}</td><td>${s.customer_name}</td><td>${s.address}</td><td>${s.item_description||'-'}</td><td>${s.cod_amount}</td><td>${s.status}</td><td>${s.product_photo_url?`<a href="${s.product_photo_url}" target="_blank">[منتج]</a>`:''} ${s.waybill_photo_url?`<a href="${s.waybill_photo_url}" target="_blank">[بوليصة]</a>`:''}</td></tr>`).join('');
