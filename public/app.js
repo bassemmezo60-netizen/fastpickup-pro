@@ -1,4 +1,6 @@
-const SB_URL = 'https://supabase.co';
+```javascript
+const SB_PROJECT = 'qxqlmsyxrtyktnwhpivg';
+const SB_URL = 'https://' + SB_PROJECT + '.supabase.co';
 const SB_KEY = 'sb_publishable_8HFNdWcceULNbJ8VNrhe1w_qdWenP6o';
 const HEADERS = {
   'apikey': SB_KEY,
@@ -33,7 +35,10 @@ async function sbFetch(path, options) {
     headers: Object.assign({}, HEADERS, options.headers || {}),
     body: options.body || undefined
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText);
+  }
   const txt = await res.text();
   return txt ? JSON.parse(txt) : [];
 }
@@ -69,6 +74,8 @@ function logout() {
 }
 
 window.addEventListener('DOMContentLoaded', function() {
+  const btn = document.getElementById('loginBtn');
+  if (btn) btn.addEventListener('click', handleLogin);
   const saved = localStorage.getItem('fp_user');
   if (saved) {
     currentUser = JSON.parse(saved);
@@ -184,21 +191,57 @@ function populateDropdowns() {
   const merchants = allUsers.filter(function(u) { return u.role === 'merchant' || u.role === 'admin'; });
   const couriers = allUsers.filter(function(u) { return u.role === 'courier'; });
   const drivers = allUsers.filter(function(u) { return u.role === 'driver'; });
-  document.getElementById('shMerchant').innerHTML = merchants.map(function(m) {
-    return '<option value="' + m.id + '" data-prefix="' + m.track_prefix + '">' + m.name + ' (' + m.track_prefix + ')</option>';
-  }).join('');
-  document.getElementById('accountFilterSelect').innerHTML = merchants.map(function(m) {
-    return '<option value="' + m.id + '">' + m.name + ' (' + m.track_prefix + ')</option>';
-  }).join('');
-  document.getElementById('shCourier').innerHTML = '<option value="">-- اختر المندوب --</option>' + couriers.map(function(c) {
-    return '<option value="' + c.id + '">' + c.name + '</option>';
-  }).join('');
-  document.getElementById('shDriver').innerHTML = '<option value="">-- بدون سائق --</option>' + drivers.map(function(d) {
-    return '<option value="' + d.id + '">' + d.name + '</option>';
-  }).join('');
-  document.getElementById('shArea').innerHTML = allAreas.map(function(a) {
-    return '<option value="' + a + '">' + a + '</option>';
-  }).join('');
+
+  const shM = document.getElementById('shMerchant');
+  const accF = document.getElementById('accountFilterSelect');
+  const shC = document.getElementById('shCourier');
+  const shD = document.getElementById('shDriver');
+  const shA = document.getElementById('shArea');
+
+  shM.innerHTML = '';
+  accF.innerHTML = '';
+  merchants.forEach(function(m) {
+    const opt1 = document.createElement('option');
+    opt1.value = m.id;
+    opt1.setAttribute('data-prefix', m.track_prefix);
+    opt1.textContent = m.name + ' (' + m.track_prefix + ')';
+    shM.appendChild(opt1);
+
+    const opt2 = opt1.cloneNode(true);
+    accF.appendChild(opt2);
+  });
+
+  shC.innerHTML = '';
+  const defC = document.createElement('option');
+  defC.value = '';
+  defC.textContent = '-- اختر المندوب --';
+  shC.appendChild(defC);
+  couriers.forEach(function(c) {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    shC.appendChild(opt);
+  });
+
+  shD.innerHTML = '';
+  const defD = document.createElement('option');
+  defD.value = '';
+  defD.textContent = '-- بدون سائق --';
+  shD.appendChild(defD);
+  drivers.forEach(function(d) {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = d.name;
+    shD.appendChild(opt);
+  });
+
+  shA.innerHTML = '';
+  allAreas.forEach(function(a) {
+    const opt = document.createElement('option');
+    opt.value = a;
+    opt.textContent = a;
+    shA.appendChild(opt);
+  });
 }
 
 function renderStats() {
@@ -210,7 +253,8 @@ function renderStats() {
 
 async function createShipment() {
   const mSelect = document.getElementById('shMerchant');
-  const prefix = mSelect.options[mSelect.selectedIndex] ? mSelect.options[mSelect.selectedIndex].getAttribute('data-prefix') : 'FP';
+  const selectedOpt = mSelect.options[mSelect.selectedIndex];
+  const prefix = selectedOpt ? selectedOpt.getAttribute('data-prefix') : 'FP';
   const trackNum = (prefix || 'FP') + '-' + Math.floor(100000 + Math.random() * 900000);
   const coords = document.getElementById('shCoords').value.split(',');
   const payload = {
@@ -220,22 +264,3 @@ async function createShipment() {
     driver_id: parseInt(document.getElementById('shDriver').value) || null,
     operation_type: document.getElementById('shType').value,
     customer_name: document.getElementById('shName').value.trim(),
-    customer_phone: document.getElementById('shPhone').value.trim(),
-    area: document.getElementById('shArea').value,
-    address: document.getElementById('shAddress').value.trim(),
-    item_description: document.getElementById('shItem').value.trim(),
-    pieces: parseInt(document.getElementById('shPieces').value) || 1,
-    cod_amount: parseFloat(document.getElementById('shCod').value) || 0,
-    lat: coords[0] ? parseFloat(coords[0]) : null,
-    lng: coords[1] ? parseFloat(coords[1]) : null
-  };
-  if (!payload.customer_name || !payload.customer_phone) return alert('يرجى إدخال اسم العميل ورقم الهاتف');
-  await sbFetch('shipments', { method: 'POST', body: JSON.stringify(payload) });
-  alert('تم إصدار البوليصة برقم تراك: ' + trackNum);
-  await loadAllData();
-  openPrintModal(payload);
-}
-
-function buildRow(cells) {
-  const tr = document.createElement('tr');
-  cells.forEach(function(content) {
