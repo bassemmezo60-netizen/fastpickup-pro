@@ -120,19 +120,20 @@ th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:right}
 <div style="margin-top:10px"><button id="btnBt" class="btn b-blue">🔵 بلوتوث</button> <button onclick="window.print()" class="btn b-green">🖨️ طباعة</button> <button id="btnCloseM" class="btn b-red">إغلاق</button></div>
 </div></div>
 <script>
-const URL_SB='https://supabase.co';
-const KEY_SB='sb_publishable_8HFNdWcceULNbJ8VNrhe1w_qdWenP6o';
-const HDR={'apikey':KEY_SB,'Authorization':'Bearer '+KEY_SB,'Content-Type':'application/json','Prefer':'return=representation'};
-let me=null,users=[],ships=[],atts=[],areas=[],map1=null,map2=null,pinM=null,qrScan=null,curPrint=null;
-const DEF_AREAS=["حدائق اكتوبر","الشيخ زايد","الصحراوي والخمائل والقرية الذكية","الحي 7 الي 12","المتميز وغرب سوميد","الحي 1 الي 6","فيصل","الهرم","حدائق الاهرام","ضواحي الجيزة بالجيزة","المهندسين والدقي","اوسيم والوراق","امبابة وبولاق","السادات","الصف","بني سويف","المنيا","الفيوم","القاهرة كلها","التجمعات","بدر","الشروق","كنسل كارفور","كنسل امان","كنسل امازون","بيك امان","كنسل توبي"];
-
-async function api(p,o={}){
 qxqlmsyxrtyktnwhpivg.supabase.co/rest/v1/
-if(!r.ok)throw new Error(await r.text());
-const t=await r.text();return t?JSON.parse(t):[];
-}
+const URL_SB = 'https://' + 'qxqlmsyxrtyktnwhpivg.supabase.co/rest/v1/';
+const KEY_SB = 'sb_publishable_8HFNdWcceULNbJ8VNrhe1w_qdWenP6o';
+const HDR = {'apikey': KEY_SB, 'Authorization': 'Bearer ' + KEY_SB, 'Content-Type': 'application/json', 'Prefer': 'return=representation'};
+let me=null, users=[], ships=[], atts=[], areas=[], map1=null, map2=null, pinM=null, qrScan=null, curPrint=null;
+const DEF_AREAS = ["حدائق اكتوبر","الشيخ زايد","الصحراوي والخمائل والقرية الذكية","الحي 7 الي 12","المتميز وغرب سوميد","الحي 1 الي 6","فيصل","الهرم","حدائق الاهرام","ضواحي الجيزة بالجيزة","المهندسين والدقي","اوسيم والوراق","امبابة وبولاق","السادات","الصف","بني سويف","المنيا","الفيوم","القاهرة كلها","التجمعات","بدر","الشروق","كنسل كارفور","كنسل امان","كنسل امازون","بيك امان","كنسل توبي"];
 
-async function doLogin(){
+async function api(p, o={}) {
+  const r = await fetch(URL_SB + p, {method: o.method || 'GET', headers: {...HDR, ...(o.headers || {})}, body: o.body});
+  if(!r.ok) throw new Error(await r.text());
+  const t = await r.text();
+  return t ? JSON.parse(t) : [];
+}
+async function (handleLogin){
 lMsg.textContent='جاري التحقق...';
 try{
 const d=await api(`users?username=eq.${encodeURIComponent(uIn.value.trim())}&password=eq.${encodeURIComponent(pIn.value.trim())}&security_pin=eq.${encodeURIComponent(pinIn.value.trim())}`);
@@ -196,7 +197,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF
 }
 async function delU(id){if(confirm('حذف؟')){await api('users?id=eq.'+id,{method:'DELETE'});loadAll();}}
 
-btnLogin.onclick=doLogin;btnOut.onclick=()=>{localStorage.clear();location.reload();};
+btnLogin.onclick=;btnOut.onclick=()=>{localStorage.clear();location.reload();};
 btnOpenSide.onclick=()=>side.classList.add('open');btnCloseSide.onclick=()=>side.classList.remove('open');btnRef.onclick=loadAll;
 document.querySelectorAll('#navMenu .nav-item').forEach(el=>el.onclick=()=>{
 document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(el.dataset.sec).classList.add('active');
