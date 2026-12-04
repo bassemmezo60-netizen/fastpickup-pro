@@ -1,473 +1,233 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FastPickup ERP | نظام الشحن السحابي</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
-    <script src="https://cloudflare.com"></script>
-    <style>
-        :root { --primary: #2563eb; --dark: #0f172a; --sidebar: #1e293b; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
-        #loginScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-        .login-box { background: #fff; padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px rgba(0,0,0,0.3); text-align: center; }
-        .sidebar { width: 250px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; right: 0; z-index: 1000; transition: 0.3s; }
-        .sidebar-header { padding: 18px; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; }
-        .sidebar-header h1 { font-size: 20px; font-weight: 800; color: #38bdf8; }
-        .nav-list { flex: 1; overflow-y: auto; padding: 10px; list-style: none; }
-        .nav-item { padding: 11px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
-        .nav-item:hover, .nav-item.active { background: var(--primary); color: #fff; }
-        .sidebar-footer { padding: 14px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; }
-        .main-content { flex: 1; margin-right: 250px; padding: 18px; width: calc(100% - 250px); }
-        .topbar { background: var(--card); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-        .menu-toggle { display: none; background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 18px; cursor: pointer; }
-        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .stat-card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
-        .stat-card h3 { font-size: 13px; color: #64748b; margin-bottom: 6px; }
-        .stat-card .val { font-size: 24px; font-weight: 800; }
-        .card { background: var(--card); padding: 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-        .form-group { display: flex; flex-direction: column; gap: 5px; text-align: right; }
-        label { font-size: 12px; font-weight: 700; color: #475569; }
-        input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 100%; }
-        .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
-        .btn-primary { background: var(--primary); }
-        .btn-success { background: var(--success); }
-        .btn-danger { background: var(--danger); }
-        .btn-warning { background: var(--warning); }
-        .btn-dark { background: var(--dark); }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; min-width: 680px; }
-        th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
-        th { background: #f8fafc; font-weight: 700; }
-        .section { display: none; }
-        .section.active { display: block; }
-        #map, #pickMap { height: 320px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1; }
-        .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 15px; }
-        .modal-content { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; }
-        @media (max-width: 768px) {
-            .sidebar { right: -250px; }
-            .sidebar.open { right: 0; }
-            .main-content { margin-right: 0; width: 100%; padding: 12px; }
-            .menu-toggle { display: inline-block; }
-        }
-        @media print {
-            body * { visibility: hidden; }
-            #printableWaybill, #printableWaybill * { visibility: visible; }
-            #printableWaybill { position: fixed; left: 0; top: 0; width: 80mm; border: 2px solid #000; padding: 10px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FastPickup ERP</title>
+<link rel="stylesheet" href="https://unpkg.com"/>
+<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
+<script src="https://cloudflare.com"></script>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif;margin:0;padding:0}
+body{background:#f1f5f9;color:#1e293b;display:flex;min-height:100vh}
+#loginScreen{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.login-box{background:#fff;padding:25px;border-radius:12px;width:100%;max-width:380px;text-align:center}
+.sidebar{width:240px;background:#1e293b;color:#fff;position:fixed;top:0;bottom:0;right:0;z-index:1000;display:flex;flex-direction:column}
+.nav-item{padding:12px 15px;cursor:pointer;border-bottom:1px solid #334155;font-size:14px}
+.nav-item:hover,.nav-item.active{background:#2563eb}
+.main{flex:1;margin-right:240px;padding:15px;width:calc(100% - 240px)}
+.card{background:#fff;padding:15px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:15px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+input,select{padding:9px;border:1px solid #cbd5e1;border-radius:6px;width:100%;margin-top:4px}
+label{font-size:12px;font-weight:bold}
+.btn{padding:9px 14px;border:none;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer;font-size:13px}
+.b-blue{background:#2563eb}.b-green{background:#16a34a}.b-red{background:#dc2626}.b-dark{background:#0f172a}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:right}
+.sec{display:none}.sec.active{display:block}
+#map,#pickMap{height:300px;width:100%;border-radius:8px;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:5000}
+.modal-box{background:#fff;padding:15px;border-radius:10px;max-width:360px;width:95%;text-align:center}
+@media(max-width:768px){.sidebar{right:-240px;transition:.3s}.sidebar.open{right:0}.main{margin-right:0;width:100%}}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;left:0;top:0;width:80mm}}
+</style>
 </head>
 <body>
-
-<div id="loginScreen">
-    <div class="login-box">
-        <h2 style="margin-bottom:6px;">FastPickup ERP 🚚</h2>
-        <p style="color:#64748b; font-size:13px; margin-bottom:18px;">نظام إدارة اللوجستيات والشحن السحابي</p>
-        <div class="form-group" style="margin-bottom:12px;">
-            <label>اسم المستخدم</label>
-            <input type="text" id="loginUser" value="admin">
-        </div>
-        <div class="form-group" style="margin-bottom:12px;">
-            <label>كلمة المرور</label>
-            <input type="password" id="loginPass" value="admin123">
-        </div>
-        <div class="form-group" style="margin-bottom:18px;">
-            <label>كود الحماية (Security PIN)</label>
-            <input type="password" id="loginPin" maxlength="6" value="0000">
-        </div>
-        <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px;">دخول للنظام الآمن</button>
-        <div id="loginMsg" style="margin-top:12px; font-size:13px; font-weight:bold; color:#dc2626;"></div>
-    </div>
+<div id="loginScreen"><div class="login-box">
+<h2 style="margin-bottom:10px">FastPickup ERP 🚚</h2>
+<div style="text-align:right;margin-bottom:10px"><label>المستخدم</label><input id="uIn" value="admin"></div>
+<div style="text-align:right;margin-bottom:10px"><label>كلمة المرور</label><input type="password" id="pIn" value="admin123"></div>
+<div style="text-align:right;margin-bottom:15px"><label>كود الحماية (PIN)</label><input type="password" id="pinIn" value="0000"></div>
+<button type="button" id="btnLogin" class="btn b-blue" style="width:100%;padding:12px">دخول للنظام</button>
+<div id="lMsg" style="margin-top:10px;font-size:13px;font-weight:bold;color:red"></div>
+</div></div>
+<aside class="sidebar" id="side">
+<div style="padding:15px;font-weight:bold;font-size:18px;border-bottom:1px solid #334155;display:flex;justify-content:space-between"><span>FastPickup 🚚</span><span id="btnCloseSide" style="cursor:pointer">✕</span></div>
+<div style="flex:1;overflow-y:auto" id="navMenu">
+<div class="nav-item active" data-sec="secDash">📊 الرادار والإحصائيات</div>
+<div class="nav-item" data-sec="secNew">➕ شحنة / بيك أب / سحب</div>
+<div class="nav-item" data-sec="secList">📦 إدارة الشحنات</div>
+<div class="nav-item" data-sec="secAcc">🏢 بوابة الحسابات</div>
+<div class="nav-item" data-sec="secField">📱 تطبيق المندوب (QR & صور)</div>
+<div class="nav-item" data-sec="secAtt">🕒 الحضور الشهري GPS</div>
+<div class="nav-item" data-sec="secUsers">👥 المستخدمين والسائقين</div>
+<div class="nav-item" data-sec="secSet">⚙️ الإعدادات والإصلاح</div>
 </div>
-
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <h1>FastPickup 🚚</h1>
-        <button type="button" id="closeSideBtn" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
-    </div>
-    <ul class="nav-list" id="navList">
-        <li class="nav-item active" data-sec="dashboard">📊 لوحة القيادة والرادار</li>
-        <li class="nav-item" data-sec="newShipment">➕ إضافة شحنة / بيك أب / سحب</li>
-        <li class="nav-item" data-sec="shipmentsList">📦 إدارة الشحنات والإسناد</li>
-        <li class="nav-item" data-sec="accountsPortal">🏢 صفحات الحسابات (أمازون/كارفور)</li>
-        <li class="nav-item" data-sec="courierField">📱 تطبيق المندوب والسائق (QR & صور)</li>
-        <li class="nav-item" data-sec="attendanceSec">🕒 سجل الحضور الشهري بالـ GPS</li>
-        <li class="nav-item" data-sec="usersMgmt">👥 إدارة المستخدمين والطاقم</li>
-        <li class="nav-item" data-sec="settingsSec">⚙️ الإعدادات وإصلاح البرنامج</li>
-    </ul>
-    <div class="sidebar-footer">
-        <div id="currentUserBadge">متصل بالسحابة 🟢</div>
-        <button type="button" id="logoutBtn" class="btn btn-danger" style="width:100%; margin-top:8px; justify-content:center;">تسجيل خروج</button>
-    </div>
+<div style="padding:12px;border-top:1px solid #334155"><div id="uBadge" style="font-size:12px;margin-bottom:6px"></div><button id="btnOut" class="btn b-red" style="width:100%">خروج</button></div>
 </aside>
-
-<main class="main-content">
-    <div class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <button type="button" id="openSideBtn" class="menu-toggle">☰</button>
-            <h2 id="pageTitle" style="font-size:18px;">لوحة القيادة ورادار التتبع الحي</h2>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="globalSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." style="width:210px;">
-            <button type="button" id="refreshBtn" class="btn btn-success">🔄 تحديث السحابة</button>
-        </div>
-    </div>
-
-    <section id="dashboard" class="section active">
-        <div class="grid-stats">
-            <div class="stat-card"><h3>إجمالي الشحنات الفعلية</h3><div class="val" id="stTotal">0</div></div>
-            <div class="stat-card"><h3>تم التسليم / السحب</h3><div class="val" id="stDelivered" style="color:var(--success)">0</div></div>
-            <div class="stat-card"><h3>قيد التنفيذ / مع الطاقم</h3><div class="val" id="stPending" style="color:var(--primary)">0</div></div>
-            <div class="stat-card"><h3>مرتجع / كنسل / مؤجل</h3><div class="val" id="stCancelled" style="color:var(--danger)">0</div></div>
-        </div>
-        <div class="card">
-            <div class="card-header">
-                <h3>🛰️ رادار تتبع المناديب والسائقين والشحنات (GPS حقيقي)</h3>
-                <button type="button" id="shareGpsBtn" class="btn btn-primary">📍 إرسال موقعي الحالي للرادار</button>
-            </div>
-            <div id="map"></div>
-        </div>
-    </section>
-
-    <section id="newShipment" class="section">
-        <div class="card">
-            <h3 style="margin-bottom:14px;">➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
-            <div class="form-grid">
-                <div class="form-group"><label>الحساب / التاجر</label><select id="shMerchant"></select></div>
-                <div class="form-group">
-                    <label>نوع العملية</label>
-                    <select id="shType">
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FastPickup ERP | نظام الشحن السحابي</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
-    <script src="https://cloudflare.com"></script>
-    <style>
-        :root { --primary: #2563eb; --dark: #0f172a; --sidebar: #1e293b; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
-        #loginScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-        .login-box { background: #fff; padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px rgba(0,0,0,0.3); text-align: center; }
-        .sidebar { width: 250px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; right: 0; z-index: 1000; transition: 0.3s; }
-        .sidebar-header { padding: 18px; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; }
-        .sidebar-header h1 { font-size: 20px; font-weight: 800; color: #38bdf8; }
-        .nav-list { flex: 1; overflow-y: auto; padding: 10px; list-style: none; }
-        .nav-item { padding: 11px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
-        .nav-item:hover, .nav-item.active { background: var(--primary); color: #fff; }
-        .sidebar-footer { padding: 14px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; }
-        .main-content { flex: 1; margin-right: 250px; padding: 18px; width: calc(100% - 250px); }
-        .topbar { background: var(--card); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
-        .menu-toggle { display: none; background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 18px; cursor: pointer; }
-        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .stat-card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
-        .stat-card h3 { font-size: 13px; color: #64748b; margin-bottom: 6px; }
-        .stat-card .val { font-size: 24px; font-weight: 800; }
-        .card { background: var(--card); padding: 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-        .form-group { display: flex; flex-direction: column; gap: 5px; text-align: right; }
-        label { font-size: 12px; font-weight: 700; color: #475569; }
-        input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 100%; }
-        .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
-        .btn-primary { background: var(--primary); }
-        .btn-success { background: var(--success); }
-        .btn-danger { background: var(--danger); }
-        .btn-warning { background: var(--warning); }
-        .btn-dark { background: var(--dark); }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; min-width: 680px; }
-        th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
-        th { background: #f8fafc; font-weight: 700; }
-        .section { display: none; }
-        .section.active { display: block; }
-        #map, #pickMap { height: 320px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1; }
-        .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 15px; }
-        .modal-content { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; }
-        @media (max-width: 768px) {
-            .sidebar { right: -250px; }
-            .sidebar.open { right: 0; }
-            .main-content { margin-right: 0; width: 100%; padding: 12px; }
-            .menu-toggle { display: inline-block; }
-        }
-        @media print {
-            body * { visibility: hidden; }
-            #printableWaybill, #printableWaybill * { visibility: visible; }
-            #printableWaybill { position: fixed; left: 0; top: 0; width: 80mm; border: 2px solid #000; padding: 10px; }
-        }
-    </style>
-</head>
-<body>
-
-<div id="loginScreen">
-    <div class="login-box">
-        <h2 style="margin-bottom:6px;">FastPickup ERP 🚚</h2>
-        <p style="color:#64748b; font-size:13px; margin-bottom:18px;">نظام إدارة اللوجستيات والشحن السحابي</p>
-        <div class="form-group" style="margin-bottom:12px;">
-            <label>اسم المستخدم</label>
-            <input type="text" id="loginUser" value="admin">
-        </div>
-        <div class="form-group" style="margin-bottom:12px;">
-            <label>كلمة المرور</label>
-            <input type="password" id="loginPass" value="admin123">
-        </div>
-        <div class="form-group" style="margin-bottom:18px;">
-            <label>كود الحماية (Security PIN)</label>
-            <input type="password" id="loginPin" maxlength="6" value="0000">
-        </div>
-        <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px;">دخول للنظام الآمن</button>
-        <div id="loginMsg" style="margin-top:12px; font-size:13px; font-weight:bold; color:#dc2626;"></div>
-    </div>
+<main class="main">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+<button id="btnOpenSide" class="btn b-blue">☰ القائمة</button>
+<input id="qSearch" placeholder="🔍 بحث بالتراك أو الهاتف..." style="max-width:220px">
+<button id="btnRef" class="btn b-green">🔄 تحديث</button>
 </div>
+<section id="secDash" class="sec active">
+<div class="grid"><div class="card"><b>إجمالي الشحنات</b><h2 id="stAll">0</h2></div><div class="card"><b>تم التسليم/السحب</b><h2 id="stOk" style="color:green">0</h2></div><div class="card"><b>قيد التنفيذ</b><h2 id="stWait" style="color:#2563eb">0</h2></div><div class="card"><b>مرتجع/كنسل/مؤجل</b><h2 id="stBad" style="color:red">0</h2></div></div>
+<div class="card"><button id="btnGps" class="btn b-blue">📍 إرسال موقعي للرادار</button><div id="map"></div></div>
+</section>
+<section id="secNew" class="sec"><div class="card"><h3>➕ إنشاء بوليصة / بيك أب / سحب</h3>
+<div class="grid" style="margin-top:10px">
+<div><label>الحساب (التاجر)</label><select id="fMerch"></select></div>
+<div><label>العملية</label><select id="fType"><option value="delivery">تسليم</option><option value="pickup">بيك أب</option><option value="return_pickup">سحب مرتجع</option><option value="exchange">استبدال</option></select></div>
+<div><label>اسم العميل</label><input id="fName"></div><div><label>الهاتف</label><input id="fPhone"></div>
+<div><label>الآريا</label><select id="fArea"></select></div><div><label>العنوان</label><input id="fAddr"></div>
+<div><label>المنتج</label><input id="fItem"></div><div><label>القطع</label><input type="number" id="fPcs" value="1"></div>
+<div><label>التحصيل COD</label><input type="number" id="fCod" value="0"></div>
+<div><label>المندوب</label><select id="fCour"></select></div><div><label>السائق المرافق</label><select id="fDrv"></select></div>
+</div>
+<div style="margin-top:10px"><button id="btnPin" class="btn b-dark">🎯 التقاط موقعي GPS</button><input id="fCoords" readonly style="max-width:220px"><div id="pickMap"></div></div>
+<button id="btnSaveShip" class="btn b-green" style="margin-top:12px;padding:12px 20px">💾 حفظ وإصدار البوليصة</button>
+</div></section>
+<section id="secList" class="sec"><div class="card">
+<button id="btnExpAll" class="btn b-green">📊 تصدير Excel</button> <button onclick="window.print()" class="btn b-dark">📄 طباعة PDF</button>
+<table><thead><tr><th>التراك</th><th>الحساب</th><th>العملية</th><th>العميل</th><th>العنوان</th><th>المنتج</th><th>الطاقم</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="tblShip"></tbody></table>
+</div></section>
+<section id="secAcc" class="sec"><div class="card">
+<select id="accSel" style="max-width:220px"></select> <button id="btnExpAcc" class="btn b-green">📊 شيت Excel</button> <button onclick="window.print()" class="btn b-red">📄 PDF</button>
+<div id="accSum" style="margin:10px 0;font-weight:bold"></div>
+<table><thead><tr><th>التراك</th><th>العملية</th><th>العميل</th><th>العنوان</th><th>المنتج</th><th>المبلغ</th><th>الحالة</th><th>الصور</th></tr></thead><tbody id="tblAcc"></tbody></table>
+</div></section>
+<section id="secField" class="sec"><div class="card">
+<button id="btnScan" class="btn b-blue">📷 مسح QR بالكاميرا</button><div id="qrBox" style="max-width:300px;margin:10px auto"></div>
+<div class="grid"><div><label>التراك</label><input id="mTrack"></div>
+<div><label>الحالة</label><select id="mStat"><option value="picked_up">تم الاستلام (بيك أب/سحب)</option><option value="delivered">تم التسليم</option><option value="cancelled">كنسل</option><option value="postponed">تأجيل</option><option value="address_changed">تغيير عنوان</option><option value="delivery_failed">فشل التوصيل</option><option value="merchant_not_ready">التاجر غير جاهز</option><option value="merchant_postponed">التاجر أجّل</option></select></div>
+<div><label>ملاحظات / العنوان الجديد</label><input id="mNote"></div>
+<div><label>📸 صورة المنتج</label><input type="file" id="pImg" accept="image/*" capture="environment"></div>
+<div><label>📸 صورة البوليصة</label><input type="file" id="wImg" accept="image/*" capture="environment"></div>
+</div>
+<button id="btnSaveField" class="btn b-green" style="width:100%;margin-top:12px;padding:12px">✅ تأكيد الحركة ورفع الصور</button>
+</div></section>
+<section id="secAtt" class="sec"><div class="card">
+<button id="btnAttIn" class="btn b-green">🟢 حضور</button> <button id="btnAttOut" class="btn b-red">🔴 انصراف</button> <button id="btnExpAtt" class="btn b-dark">📊 Excel</button>
+<table><thead><tr><th>الاسم</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th></tr></thead><tbody id="tblAtt"></tbody></table>
+</div></section>
+<section id="secUsers" class="sec"><div class="card">
+<div class="grid"><div><label>الاسم / الشركة</label><input id="uName"></div><div><label>المستخدم</label><input id="uUser"></div><div><label>كلمة المرور</label><input id="uPass"></div><div><label>PIN</label><input id="uPin" value="0000"></div>
+<div><label>الوظيفة</label><select id="uRole"><option value="merchant">تاجر</option><option value="courier">مندوب</option><option value="driver">سائق</option><option value="staff">موظف</option><option value="admin">مدير</option></select></div>
+<div><label>بادئة التراك</label><input id="uPref" value="FP"></div><div><label>الهاتف</label><input id="uTel"></div></div>
+<button id="btnAddUser" class="btn b-blue" style="margin-top:10px">➕ حفظ الحساب</button>
+<table><thead><tr><th>الاسم</th><th>المستخدم</th><th>الوظيفة</th><th>التراك</th><th>الهاتف</th><th>حذف</th></tr></thead><tbody id="tblUsers"></tbody></table>
+</div></section>
+<section id="secSet" class="sec"><div class="card">
+<input id="newArea" placeholder="اسم المنطقة" style="max-width:200px"> <button id="btnAddArea" class="btn b-blue">إضافة آريا</button><hr style="margin:15px 0">
+<button id="btnRepair" class="btn b-green">🩺 فحص الاتصال</button> <button id="btnClear" class="btn b-red">🧹 تنظيف الكاش</button>
+<div id="repLog" style="margin-top:10px;font-weight:bold"></div>
+</div></section>
+</main>
+<div class="modal" id="pModal"><div class="modal-box">
+<div id="printArea" style="border:2px solid #000;padding:10px;text-align:right"><h3 style="text-align:center">FastPickup 🚚</h3><hr><div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><b id="prTrk"></b><canvas id="prQr"></canvas></div><hr><p><b>العميل:</b> <span id="prNm"></span></p><p><b>الهاتف:</b> <span id="prPh"></span></p><p><b>العنوان:</b> <span id="prAd"></span></p><p><b>المنتج:</b> <span id="prIt"></span></p><div style="background:#000;color:#fff;text-align:center;padding:6px;margin-top:6px">التحصيل: <span id="prCd">0</span> ج.م</div></div>
+<div style="margin-top:10px"><button id="btnBt" class="btn b-blue">🔵 بلوتوث</button> <button onclick="window.print()" class="btn b-green">🖨️ طباعة</button> <button id="btnCloseM" class="btn b-red">إغلاق</button></div>
+</div></div>
+<script>
+const URL_SB='https://supabase.co';
+const KEY_SB='sb_publishable_8HFNdWcceULNbJ8VNrhe1w_qdWenP6o';
+const HDR={'apikey':KEY_SB,'Authorization':'Bearer '+KEY_SB,'Content-Type':'application/json','Prefer':'return=representation'};
+let me=null,users=[],ships=[],atts=[],areas=[],map1=null,map2=null,pinM=null,qrScan=null,curPrint=null;
+const DEF_AREAS=["حدائق اكتوبر","الشيخ زايد","الصحراوي والخمائل والقرية الذكية","الحي 7 الي 12","المتميز وغرب سوميد","الحي 1 الي 6","فيصل","الهرم","حدائق الاهرام","ضواحي الجيزة بالجيزة","المهندسين والدقي","اوسيم والوراق","امبابة وبولاق","السادات","الصف","بني سويف","المنيا","الفيوم","القاهرة كلها","التجمعات","بدر","الشروق","كنسل كارفور","كنسل امان","كنسل امازون","بيك امان","كنسل توبي"];
 
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <h1>FastPickup 🚚</h1>
-        <button type="button" id="closeSideBtn" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
-    </div>
-    <ul class="nav-list" id="navList">
-        <li class="nav-item active" data-sec="dashboard">📊 لوحة القيادة والرادار</li>
-        <li class="nav-item" data-sec="newShipment">➕ إضافة شحنة / بيك أب / سحب</li>
-        <li class="nav-item" data-sec="shipmentsList">📦 إدارة الشحنات والإسناد</li>
-        <li class="nav-item" data-sec="accountsPortal">🏢 صفحات الحسابات (أمازون/كارفور)</li>
-        <li class="nav-item" data-sec="courierField">📱 تطبيق المندوب والسائق (QR & صور)</li>
-        <li class="nav-item" data-sec="attendanceSec">🕒 سجل الحضور الشهري بالـ GPS</li>
-        <li class="nav-item" data-sec="usersMgmt">👥 إدارة المستخدمين والطاقم</li>
-        <li class="nav-item" data-sec="settingsSec">⚙️ الإعدادات وإصلاح البرنامج</li>
-    </ul>
-    <div class="sidebar-footer">
-        <div id="currentUserBadge">متصل بالسحابة 🟢</div>
-        <button type="button" id="logoutBtn" class="btn btn-danger" style="width:100%; margin-top:8px; justify-content:center;">تسجيل خروج</button>
-    </div>
-</aside>
+async function api(p,o={}){
+const r=await fetch(URL_SB+p,{method:o.method||'GET',headers:{...HDR,...(o.headers||{})},body:o.body});
+if(!r.ok)throw new Error(await r.text());
+const t=await r.text();return t?JSON.parse(t):[];
+}
 
-<main class="main-content">
-    <div class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <button type="button" id="openSideBtn" class="menu-toggle">☰</button>
-            <h2 id="pageTitle" style="font-size:18px;">لوحة القيادة ورادار التتبع الحي</h2>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="globalSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." style="width:210px;">
-            <button type="button" id="refreshBtn" class="btn btn-success">🔄 تحديث السحابة</button>
-        </div>
-    </div>
+async function doLogin(){
+lMsg.textContent='جاري التحقق...';
+try{
+const d=await api(`users?username=eq.${encodeURIComponent(uIn.value.trim())}&password=eq.${encodeURIComponent(pIn.value.trim())}&security_pin=eq.${encodeURIComponent(pinIn.value.trim())}`);
+if(d.length){me=d[0];localStorage.setItem('fp_me',JSON.stringify(me));startApp();}
+else lMsg.textContent='بيانات الدخول غير صحيحة';
+}catch(e){lMsg.textContent='خطأ: '+e.message;}
+}
 
-    <section id="dashboard" class="section active">
-        <div class="grid-stats">
-            <div class="stat-card"><h3>إجمالي الشحنات الفعلية</h3><div class="val" id="stTotal">0</div></div>
-            <div class="stat-card"><h3>تم التسليم / السحب</h3><div class="val" id="stDelivered" style="color:var(--success)">0</div></div>
-            <div class="stat-card"><h3>قيد التنفيذ / مع الطاقم</h3><div class="val" id="stPending" style="color:var(--primary)">0</div></div>
-            <div class="stat-card"><h3>مرتجع / كنسل / مؤجل</h3><div class="val" id="stCancelled" style="color:var(--danger)">0</div></div>
-        </div>
-        <div class="card">
-            <div class="card-header">
-                <h3>🛰️ رادار تتبع المناديب والسائقين والشحنات (GPS حقيقي)</h3>
-                <button type="button" id="shareGpsBtn" class="btn btn-primary">📍 إرسال موقعي الحالي للرادار</button>
-            </div>
-            <div id="map"></div>
-        </div>
-    </section>
+function startApp(){
+loginScreen.style.display='none';uBadge.textContent=me.name+' ('+me.role+')';
+if(!map1){map1=L.map('map').setView([30.0444,31.2357],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map1);}
+if(!map2){map2=L.map('pickMap').setView([30.0444,31.2357],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map2);map2.on('click',e=>{if(pinM)map2.removeLayer(pinM);pinM=L.marker([e.latlng.lat,e.latlng.lng]).addTo(map2);fCoords.value=e.latlng.lat.toFixed(5)+','+e.latlng.lng.toFixed(5);});}
+loadAll();
+}
 
-    <section id="newShipment" class="section">
-        <div class="card">
-            <h3 style="margin-bottom:14px;">➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
-            <div class="form-grid">
-                <div class="form-group"><label>الحساب / التاجر</label><select id="shMerchant"></select></div>
-                <div class="form-group">
-                    <label>نوع العملية</label>
-                    <select id="shType">
-<option value="delivery">تسليم شحنة (Delivery)</option>
-                        <option value="pickup">سحب بيك أب من التاجر (Pickup)</option>
-                        <option value="return_pickup">سحب شحنة مُسلمة سترجع (Return Pickup)</option>
-                        <option value="exchange">استبدال منتج (Exchange)</option>
-                    </select>
-                </div>
-                <div class="form-group"><label>اسم العميل</label><input type="text" id="shName"></div>
-                <div class="form-group"><label>رقم الهاتف</label><input type="text" id="shPhone"></div>
-                <div class="form-group"><label>الآريا (المنطقة)</label><select id="shArea"></select></div>
-                <div class="form-group"><label>العنوان بالتفصيل</label><input type="text" id="shAddress"></div>
-                <div class="form-group"><label>وصف المنتج (Item)</label><input type="text" id="shItem"></div>
-                <div class="form-group"><label>عدد القطع (Pieces)</label><input type="number" id="shPieces" value="1"></div>
-                <div class="form-group"><label>المبلغ المطلوب (COD)</label><input type="number" id="shCod" value="0"></div>
-                <div class="form-group"><label>إسناد للمندوب</label><select id="shCourier"></select></div>
-                <div class="form-group"><label>السائق المرافق (الطاقم)</label><select id="shDriver"></select></div>
-            </div>
-            <div style="margin-top:14px;">
-                <label>📍 تحديد اللوكيشن الدقيق على الخريطة:</label>
-                <div style="display:flex; gap:8px; margin:8px 0;">
-                    <button type="button" id="pickGpsBtn" class="btn btn-dark">🎯 التقاط موقعي الحالي GPS</button>
-                    <input type="text" id="shCoords" readonly placeholder="إحداثيات الموقع" style="max-width:240px;">
-                </div>
-                <div id="pickMap"></div>
-            </div>
-            <button type="button" id="saveShipmentBtn" class="btn btn-success" style="margin-top:14px; padding:12px 24px;">💾 حفظ وإصدار البوليصة السحابية</button>
-        </div>
-    </section>
+async function loadAll(){
+const [u,s,a,ar]=await Promise.all([api('users?order=id.asc'),api('shipments?order=id.desc'),api('attendance?order=id.desc'),api('areas?select=*')]);
+users=u;ships=s;atts=a;areas=ar.length?ar.map(x=>x.name):DEF_AREAS;
+const m=users.filter(x=>x.role==='merchant'||x.role==='admin');
+fMerch.innerHTML=accSel.innerHTML=m.map(x=>`<option value="${x.id}" data-p="${x.track_prefix}">${x.name} (${x.track_prefix})</option>`).join('');
+fCour.innerHTML='<option value="">-- المندوب --</option>'+users.filter(x=>x.role==='courier').map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+fDrv.innerHTML='<option value="">-- السائق --</option>'+users.filter(x=>x.role==='driver').map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+fArea.innerHTML=areas.map(x=>`<option>${x}</option>`).join('');
+stAll.textContent=ships.length;stOk.textContent=ships.filter(x=>x.status==='delivered'||x.status==='picked_up').length;
+stWait.textContent=ships.filter(x=>x.status==='pending').length;stBad.textContent=ships.filter(x=>['cancelled','postponed','delivery_failed'].includes(x.status)).length;
+drawShips(ships);renderAcc();
+tblAtt.innerHTML=atts.map(x=>`<tr><td>${users.find(u=>u.id===x.user_id)?.name||x.user_id}</td><td>${x.date}</td><td>${x.check_in?new Date(x.check_in).toLocaleTimeString('ar-EG'):'-'}</td><td>${x.check_out?new Date(x.check_out).toLocaleTimeString('ar-EG'):'-'}</td><td>${x.lat||'-'}</td></tr>`).join('');
+tblUsers.innerHTML=users.map(x=>`<tr><td>${x.name}</td><td>${x.username}</td><td>${x.role}</td><td>${x.track_prefix}</td><td>${x.phone||'-'}</td><td>${x.username!=='admin'?`<button class="btn b-red" onclick="delU(${x.id})">حذف</button>`:'المدير'}</td></tr>`).join('');
+ships.forEach(x=>{if(x.lat&&x.lng)L.marker([x.lat,x.lng]).addTo(map1).bindPopup(x.tracking_number);});
+}
 
-    <section id="shipmentsList" class="section">
-        <div class="card">
-            <div class="card-header">
-                <h3>📦 سجل الشحنات الفعلي والأرشيف</h3>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="expAllBtn" class="btn btn-success">📊 تصدير Excel</button>
-                    <button type="button" onclick="window.print()" class="btn btn-dark">📄 طباعة / PDF</button>
-                </div>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>التراك</th><th>الحساب</th><th>العملية</th><th>العميل</th>
-                        <th>المنطقة والعنوان</th><th>المنتج</th><th>الطاقم</th><th>الحالة</th><th>إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody id="shipmentsTableBody"></tbody>
-            </table>
-        </div>
-    </section>
+function drawShips(list){
+tblShip.innerHTML=list.map(s=>{
+const c=users.find(x=>x.id===s.courier_id)?.name||'-',d=users.find(x=>x.id===s.driver_id)?.name||'';
+const p1=s.product_photo_url?`<a href="${s.product_photo_url}" target="_blank">[منتج]</a>`:'',p2=s.waybill_photo_url?`<a href="${s.waybill_photo_url}" target="_blank">[بوليصة]</a>`:'';
+return `<tr><td><b>${s.tracking_number}</b></td><td>${users.find(x=>x.id===s.merchant_id)?.name||'-'}</td><td>${s.operation_type}</td><td>${s.customer_name}<br>${s.customer_phone}</td><td>${s.area} - ${s.address}</td><td>${s.item_description||'-'} (${s.pieces})</td><td>${c} ${d?'+ '+d:''}</td><td>${s.status}</td><td><button class="btn b-blue" onclick='showPr(${JSON.stringify(s)})'>🖨️</button> ${p1} ${p2}</td></tr>`;
+}).join('');
+}
 
-    <section id="accountsPortal" class="section">
-        <div class="card">
-            <div class="card-header">
-                <h3>🏢 بوابة الحسابات المخصصة</h3>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <select id="accountFilterSelect" style="width:210px;"></select>
-                    <button type="button" id="expAccBtn" class="btn btn-success">📊 سحب شيت Excel</button>
-                    <button type="button" onclick="window.print()" class="btn btn-danger">📄 كشف PDF</button>
-                </div>
-            </div>
-            <div id="accountSummary" style="margin-bottom:10px; font-weight:bold; color:var(--primary);"></div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>التراك</th><th>العملية</th><th>العميل</th><th>العنوان</th>
-                        <th>المنتج</th><th>المبلغ</th><th>الحالة</th><th>الصور</th>
-                    </tr>
-                </thead>
-                <tbody id="accountTableBody"></tbody>
-            </table>
-        </div>
-    </section>
+function renderAcc(){
+const list=ships.filter(s=>s.merchant_id===+accSel.value);
+accSum.textContent=`عدد الشحنات: ${list.length} | الإجمالي: ${list.reduce((a,b)=>a+Number(b.cod_amount||0),0)} ج.م`;
+tblAcc.innerHTML=list.map(s=>`<tr><td><b>${s.tracking_number}</b></td><td>${s.operation_type}</td><td>${s.customer_name}</td><td>${s.address}</td><td>${s.item_description||'-'}</td><td>${s.cod_amount}</td><td>${s.status}</td><td>${s.product_photo_url?`<a href="${s.product_photo_url}" target="_blank">[منتج]</a>`:''} ${s.waybill_photo_url?`<a href="${s.waybill_photo_url}" target="_blank">[بوليصة]</a>`:''}</td></tr>`).join('');
+}
 
-    <section id="courierField" class="section">
-        <div class="card">
-            <div class="card-header">
-                <h3>📱 تشغيل المندوب والسائق (QR & صور)</h3>
-                <button type="button" id="scanQrBtn" class="btn btn-primary">📷 فتح كاميرا الهاتف لمسح QR</button>
-            </div>
-            <div id="qrReader" style="width:100%; max-width:340px; margin:10px auto;"></div>
-            <div class="form-grid" style="margin-top:14px;">
-                <div class="form-group"><label>رقم التراك</label><input type="text" id="fieldTrackInput" placeholder="AMZ-100001"></div>
-                <div class="form-group">
-                    <label>تحديث الحالة</label>
-                    <select id="fieldStatusSelect">
-                        <option value="picked_up">تم الاستلام (بيك أب / سحب مرتجع)</option>
-                        <option value="delivered">تم التسليم بنجاح</option>
-                        <option value="cancelled">كنسل</option>
-                        <option value="postponed">تأجيل</option>
-                        <option value="address_changed">تغيير عنوان</option>
-                        <option value="delivery_failed">فشل التوصيل</option>
-                        <option value="merchant_not_ready">التاجر غير جاهز</option>
-                        <option value="merchant_postponed">التاجر أجّل</option>
-                    </select>
-                </div>
-            </div>
-            <div id="extraStatusBox" class="form-grid" style="margin-top:10px; display:none;">
-                <div class="form-group" id="postponeDateGroup" style="display:none;"><label>تأجيل إلى:</label><input type="datetime-local" id="fieldPostponeDate"></div>
-                <div class="form-group"><label>ملاحظات / العنوان الصحيح:</label><input type="text" id="fieldNotes"></div>
-            </div>
-            <div class="form-grid" style="margin-top:14px; background:#f8fafc; padding:14px; border-radius:8px; border:1px dashed #94a3b8;">
-                <div class="form-group"><label>📸 تصوير حالة المنتج:</label><input type="file" id="productPhotoInput" accept="image/*" capture="environment"></div>
-                <div class="form-group"><label>📸 تصوير البوليصة:</label><input type="file" id="waybillPhotoInput" accept="image/*" capture="environment"></div>
-            </div>
-            <button type="button" id="submitFieldBtn" class="btn btn-success" style="margin-top:14px; width:100%; justify-content:center; padding:14px;">✅ تأكيد الحركة ورفع الصور للسحابة</button>
-        </div>
-    </section>
+async function upImg(f,dir){
+if(!f)return null;const path=dir+'/'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9.]/g,'');
+const r=await fetch('https://supabase.co,{method:'POST',headers:{'apikey':KEY_SB,'Authorization':'Bearer '+KEY_SB},body:f});
+return r.ok?'https://supabase.co;
+}
 
-    <section id="attendanceSec" class="section">
-        <div class="card">
-            <div class="card-header">
-                <h3>🕒 سجل الحضور والانصراف الشهري بالـ GPS</h3>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="attInBtn" class="btn btn-success">🟢 حضور الآن</button>
-                    <button type="button" id="attOutBtn" class="btn btn-danger">🔴 انصراف الآن</button>
-                    <button type="button" id="expAttBtn" class="btn btn-dark">📊 تصدير Excel</button>
-                </div>
-            </div>
-            <table>
-                <thead><tr><th>الاسم</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th></tr></thead>
-                <tbody id="attendanceTableBody"></tbody>
-            </table>
-        </div>
-    </section>
+function showPr(s){
+curPrint=s;prTrk.textContent=s.tracking_number;prNm.textContent=s.customer_name;prPh.textContent=s.customer_phone;prAd.textContent=s.area+' - '+s.address;prIt.textContent=s.item_description||'-';prCd.textContent=s.cod_amount;
+new QRious({element:prQr,value:s.tracking_number,size:75});pModal.style.display='flex';
+}
+function toExcel(arr,n){
+if(!arr.length)return alert('لا توجد بيانات');
+const k=Object.keys(arr[0]),csv=[k.join(','),...arr.map(r=>k.map(x=>`"${String(r[x]??'').replace(/"/g,'""')}"`).join(','))].join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=n+'.csv';a.click();
+}
+async function delU(id){if(confirm('حذف؟')){await api('users?id=eq.'+id,{method:'DELETE'});loadAll();}}
 
-    <section id="usersMgmt" class="section">
-        <div class="card">
-            <h3 style="margin-bottom:14px;">👥 إنشاء حساب جديد</h3>
-            <div class="form-grid">
-                <div class="form-group"><label>الاسم / الشركة</label><input type="text" id="uName"></div>
-                <div class="form-group"><label>اسم المستخدم</label><input type="text" id="uUsername"></div>
-                <div class="form-group"><label>كلمة المرور</label><input type="text" id="uPassword"></div>
-                <div class="form-group"><label>كود الحماية (PIN)</label><input type="text" id="uPin" value="0000" maxlength="6"></div>
-                <div class="form-group">
-                    <label>نوع الحساب</label>
-                    <select id="uRole">
-                        <option value="merchant">تاجر / شركة (أمازون، كارفور، توبي...)</option>
-                        <option value="courier">مندوب توصيل</option>
-                        <option value="driver">سائق سيارة</option>
-                        <option value="staff">موظف مخزن / تشغيل</option>
-                        <option value="admin">مالك / مدير</option>
-                    </select>
-                </div>
-                <div class="form-group"><label>بادئة التراك (AMZ, CRF)</label><input type="text" id="uPrefix" value="FP" maxlength="5"></div>
-                <div class="form-group"><label>الهاتف</label><input type="text" id="uPhone"></div>
-            </div>
-            <button type="button" id="createUserBtn" class="btn btn-primary" style="margin-top:14px;">➕ حفظ الحساب</button>
-        </div>
-        <div class="card">
-            <h3>الحسابات المسجلة</h3>
-            <table>
-                <thead><tr><th>الاسم</th><th>المستخدم</th><th>الوظيفة</th><th>التراك</th><th>الهاتف</th><th>إجراء</th></tr></thead>
-                <tbody id="usersTableBody"></tbody>
-            </table>
-        </div>
-    </section>
-
-    <section id="settingsSec" class="section">
-        <div class="card">
-            <h3 style="margin-bottom:14px;">⚙️ الإعدادات وصيانة البرنامج</h3>
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>إضافة منطقة (آريا) جديدة:</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="text" id="newAreaName" placeholder="اسم المنطقة">
-                        <button type="button" id="addAreaBtn" class="btn btn-primary">إضافة</button>
-                    </div>
-                </div>
-FastPickup 🚚
-
-رقم التتبع:-
-
-
-
-العميل: -
-الهاتف: -
-العنوان: -
-
-
-المنتج: -
-القطع: 1
-
-التحصيل: 0 ج.م
-
-
-🔵 طباعة بلوتوث
-🖨️ طباعة نظام
-إغلاق
+btnLogin.onclick=doLogin;btnOut.onclick=()=>{localStorage.clear();location.reload();};
+btnOpenSide.onclick=()=>side.classList.add('open');btnCloseSide.onclick=()=>side.classList.remove('open');btnRef.onclick=loadAll;
+document.querySelectorAll('#navMenu .nav-item').forEach(el=>el.onclick=()=>{
+document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));document.getElementById(el.dataset.sec).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');side.classList.remove('open');
+if(el.dataset.sec==='secDash'&&map1)setTimeout(()=>map1.invalidateSize(),200);
+if(el.dataset.sec==='secNew'&&map2)setTimeout(()=>map2.invalidateSize(),200);
+});
+qSearch.onkeyup=()=>{const q=qSearch.value.toLowerCase();drawShips(ships.filter(s=>s.tracking_number.toLowerCase().includes(q)||s.customer_phone.includes(q)));};
+btnGps.onclick=()=>navigator.geolocation.getCurrentPosition(async p=>{await api('live_locations',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({user_id:me.id,lat:p.coords.latitude,lng:p.coords.longitude})});alert('تم إرسال موقعك');});
+btnPin.onclick=()=>navigator.geolocation.getCurrentPosition(p=>{map2.setView([p.coords.latitude,p.coords.longitude],15);if(pinM)map2.removeLayer(pinM);pinM=L.marker([p.coords.latitude,p.coords.longitude]).addTo(map2);fCoords.value=p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5);});
+btnSaveShip.onclick=async()=>{
+const pref=fMerch.options[fMerch.selectedIndex]?.dataset?.p||'FP',trk=pref+'-'+Math.floor(100000+Math.random()*900000),c=fCoords.value.split(',');
+const d={tracking_number:trk,merchant_id:+fMerch.value||null,courier_id:+fCour.value||null,driver_id:+fDrv.value||null,operation_type:fType.value,customer_name:fName.value,customer_phone:fPhone.value,area:fArea.value,address:fAddr.value,item_description:fItem.value,pieces:+fPcs.value||1,cod_amount:+fCod.value||0,lat:c[0]?+c[0]:null,lng:c[1]?+c[1]:null};
+await api('shipments',{method:'POST',body:JSON.stringify(d)});alert('تم الإصدار: '+trk);await loadAll();showPr(d);
+};
+btnExpAll.onclick=()=>toExcel(ships,'All_Shipments');accSel.onchange=renderAcc;btnExpAcc.onclick=()=>toExcel(ships.filter(s=>s.merchant_id===+accSel.value),'Account_Sheet');
+btnScan.onclick=()=>{if(!qrScan)qrScan=new Html5Qrcode('qrBox');qrScan.start({facingMode:'environment'},{fps:10,qrbox:200},t=>{mTrack.value=t;qrScan.stop();alert('تم المسح: '+t);});};
+btnSaveField.onclick=async()=>{
+if(!mTrack.value)return alert('ادخل التراك');
+if(mStat.value==='picked_up'&&(!pImg.files[0]||!wImg.files[0]))return alert('إجباري تصوير المنتج والبوليصة');
+const u1=await upImg(pImg.files[0],'products'),u2=await upImg(wImg.files[0],'waybills'),upd={status:mStat.value,notes:mNote.value};
+if(mStat.value==='address_changed'&&mNote.value)upd.address=mNote.value;
+if(u1)upd.product_photo_url=u1;if(u2)upd.waybill_photo_url=u2;
+await api('shipments?tracking_number=eq.'+encodeURIComponent(mTrack.value),{method:'PATCH',body:JSON.stringify(upd)});alert('تم التحديث ورفع الصور!');loadAll();
+};
+btnAttIn.onclick=()=>navigator.geolocation.getCurrentPosition(async p=>{const d=new Date().toISOString().split('T')[0];await api('attendance',{method:'POST',body:JSON.stringify({user_id:me.id,date:d,check_in:new Date().toISOString(),lat:p.coords.latitude,lng:p.coords.longitude})});alert('تم الحضور');loadAll();});
+btnAttOut.onclick=async()=>{const d=new Date().toISOString().split('T')[0];await api(attendance?user_id=eq.${me.id}&date=eq.${d},{method:'PATCH',body:JSON.stringify({check_out:new Date().toISOString()})});alert('تم الانصراف');loadAll();};
+btnExpAtt.onclick=()=>toExcel(atts,'Attendance');
+btnAddUser.onclick=async()=>{await api('users',{method:'POST',body:JSON.stringify({name:uName.value,username:uUser.value,password:uPass.value,security_pin:uPin.value,role:uRole.value,track_prefix:uPref.value.toUpperCase(),phone:uTel.value})});alert('تم الحفظ');loadAll();};
+btnAddArea.onclick=async()=>{if(newArea.value){await api('areas',{method:'POST',body:JSON.stringify({name:newArea.value})});newArea.value='';loadAll();}};
+btnRepair.onclick=async()=>{try{await loadAll();repLog.textContent='✅ الاتصال بالسحابة سليم 100%';}catch(e){repLog.textContent='❌ خطأ: '+e.message;}};
+btnClear.onclick=()=>{localStorage.clear();location.reload();};
+btnCloseM.onclick=()=>pModal.style.display='none';
+btnBt.onclick=async()=>{try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['000018f0-0000-1000-8000-00805f9b34fb']}),s=await d.gatt.connect(),sv=await s.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb'),ch=await sv.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');await ch.writeValue(new TextEncoder().encode(\nFastPickup\n${curPrint.tracking_number}\n${curPrint.customer_name}\n${curPrint.customer_phone}\nCOD: ${curPrint.cod_amount}\n\n\n));}catch(e){window.print();}};
+const saved=localStorage.getItem('fp_me');if(saved){me=JSON.parse(saved);startApp();}
