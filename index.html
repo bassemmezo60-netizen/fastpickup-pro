@@ -87,33 +87,33 @@
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
         <h1>FastPickup 🚚</h1>
-        <button type="button" onclick="toggleSidebar()" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+        <button type="button" id="closeSideBtn" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
     </div>
-    <ul class="nav-list">
-        <li class="nav-item active" onclick="showSection('dashboard', this)">📊 لوحة القيادة والرادار</li>
-        <li class="nav-item" onclick="showSection('newShipment', this)">➕ إضافة شحنة / بيك أب / سحب</li>
-        <li class="nav-item" onclick="showSection('shipmentsList', this)">📦 إدارة الشحنات والإسناد</li>
-        <li class="nav-item" onclick="showSection('accountsPortal', this)">🏢 صفحات الحسابات (أمازون/كارفور)</li>
-        <li class="nav-item" onclick="showSection('courierField', this)">📱 تطبيق المندوب والسائق (QR & صور)</li>
-        <li class="nav-item" onclick="showSection('attendanceSec', this)">🕒 سجل الحضور الشهري بالـ GPS</li>
-        <li class="nav-item" onclick="showSection('usersMgmt', this)">👥 إدارة المستخدمين والطاقم</li>
-        <li class="nav-item" onclick="showSection('settingsSec', this)">⚙️ الإعدادات وإصلاح البرنامج</li>
+    <ul class="nav-list" id="navList">
+        <li class="nav-item active" data-sec="dashboard">📊 لوحة القيادة والرادار</li>
+        <li class="nav-item" data-sec="newShipment">➕ إضافة شحنة / بيك أب / سحب</li>
+        <li class="nav-item" data-sec="shipmentsList">📦 إدارة الشحنات والإسناد</li>
+        <li class="nav-item" data-sec="accountsPortal">🏢 صفحات الحسابات (أمازون/كارفور)</li>
+        <li class="nav-item" data-sec="courierField">📱 تطبيق المندوب والسائق (QR & صور)</li>
+        <li class="nav-item" data-sec="attendanceSec">🕒 سجل الحضور الشهري بالـ GPS</li>
+        <li class="nav-item" data-sec="usersMgmt">👥 إدارة المستخدمين والطاقم</li>
+        <li class="nav-item" data-sec="settingsSec">⚙️ الإعدادات وإصلاح البرنامج</li>
     </ul>
     <div class="sidebar-footer">
         <div id="currentUserBadge">متصل بالسحابة 🟢</div>
-        <button type="button" class="btn btn-danger" style="width:100%; margin-top:8px; justify-content:center;" onclick="logout()">تسجيل خروج</button>
+        <button type="button" id="logoutBtn" class="btn btn-danger" style="width:100%; margin-top:8px; justify-content:center;">تسجيل خروج</button>
     </div>
 </aside>
 
 <main class="main-content">
     <div class="topbar">
         <div style="display:flex; align-items:center; gap:10px;">
-            <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰</button>
+            <button type="button" id="openSideBtn" class="menu-toggle">☰</button>
             <h2 id="pageTitle" style="font-size:18px;">لوحة القيادة ورادار التتبع الحي</h2>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="globalSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." onkeyup="filterShipments()" style="width:210px;">
-            <button type="button" class="btn btn-success" onclick="loadAllData()">🔄 تحديث السحابة</button>
+            <input type="text" id="globalSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." style="width:210px;">
+            <button type="button" id="refreshBtn" class="btn btn-success">🔄 تحديث السحابة</button>
         </div>
     </div>
 
@@ -127,7 +127,7 @@
         <div class="card">
             <div class="card-header">
                 <h3>🛰️ رادار تتبع المناديب والسائقين والشحنات (GPS حقيقي)</h3>
-                <button type="button" class="btn btn-primary" onclick="shareMyLiveLocation()">📍 إرسال موقعي الحالي للرادار</button>
+                <button type="button" id="shareGpsBtn" class="btn btn-primary">📍 إرسال موقعي الحالي للرادار</button>
             </div>
             <div id="map"></div>
         </div>
@@ -137,3 +137,7 @@
         <div class="card">
             <h3 style="margin-bottom:14px;">➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
             <div class="form-grid">
+                <div class="form-group"><label>الحساب / التاجر</label><select id="shMerchant"></select></div>
+                <div class="form-group">
+                    <label>نوع العملية</label>
+                    <select id="shType">
