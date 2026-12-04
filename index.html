@@ -141,3 +141,333 @@
                 <div class="form-group">
                     <label>نوع العملية</label>
                     <select id="shType">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FastPickup ERP | نظام الشحن السحابي</title>
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root { --primary: #2563eb; --dark: #0f172a; --sidebar: #1e293b; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; overflow-x: hidden; }
+        #loginScreen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+        .login-box { background: #fff; padding: 30px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px rgba(0,0,0,0.3); text-align: center; }
+        .sidebar { width: 250px; background: var(--sidebar); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; right: 0; z-index: 1000; transition: 0.3s; }
+        .sidebar-header { padding: 18px; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-header h1 { font-size: 20px; font-weight: 800; color: #38bdf8; }
+        .nav-list { flex: 1; overflow-y: auto; padding: 10px; list-style: none; }
+        .nav-item { padding: 11px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+        .nav-item:hover, .nav-item.active { background: var(--primary); color: #fff; }
+        .sidebar-footer { padding: 14px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; }
+        .main-content { flex: 1; margin-right: 250px; padding: 18px; width: calc(100% - 250px); }
+        .topbar { background: var(--card); padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .menu-toggle { display: none; background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .stat-card { background: var(--card); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+        .stat-card h3 { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+        .stat-card .val { font-size: 24px; font-weight: 800; }
+        .card { background: var(--card); padding: 18px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; text-align: right; }
+        label { font-size: 12px; font-weight: 700; color: #475569; }
+        input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; width: 100%; }
+        .btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-warning { background: var(--warning); }
+        .btn-dark { background: var(--dark); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; min-width: 680px; }
+        th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+        th { background: #f8fafc; font-weight: 700; }
+        .section { display: none; }
+        .section.active { display: block; }
+        #map, #pickMap { height: 320px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1; }
+        .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: none; align-items: center; justify-content: center; z-index: 5000; padding: 15px; }
+        .modal-content { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 400px; }
+        @media (max-width: 768px) {
+            .sidebar { right: -250px; }
+            .sidebar.open { right: 0; }
+            .main-content { margin-right: 0; width: 100%; padding: 12px; }
+            .menu-toggle { display: inline-block; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printableWaybill, #printableWaybill * { visibility: visible; }
+            #printableWaybill { position: fixed; left: 0; top: 0; width: 80mm; border: 2px solid #000; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="login-box">
+        <h2 style="margin-bottom:6px;">FastPickup ERP 🚚</h2>
+        <p style="color:#64748b; font-size:13px; margin-bottom:18px;">نظام إدارة اللوجستيات والشحن السحابي</p>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label>اسم المستخدم</label>
+            <input type="text" id="loginUser" value="admin">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPass" value="admin123">
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+            <label>كود الحماية (Security PIN)</label>
+            <input type="password" id="loginPin" maxlength="6" value="0000">
+        </div>
+        <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:15px;">دخول للنظام الآمن</button>
+        <div id="loginMsg" style="margin-top:12px; font-size:13px; font-weight:bold; color:#dc2626;"></div>
+    </div>
+</div>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <h1>FastPickup 🚚</h1>
+        <button type="button" id="closeSideBtn" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <ul class="nav-list" id="navList">
+        <li class="nav-item active" data-sec="dashboard">📊 لوحة القيادة والرادار</li>
+        <li class="nav-item" data-sec="newShipment">➕ إضافة شحنة / بيك أب / سحب</li>
+        <li class="nav-item" data-sec="shipmentsList">📦 إدارة الشحنات والإسناد</li>
+        <li class="nav-item" data-sec="accountsPortal">🏢 صفحات الحسابات (أمازون/كارفور)</li>
+        <li class="nav-item" data-sec="courierField">📱 تطبيق المندوب والسائق (QR & صور)</li>
+        <li class="nav-item" data-sec="attendanceSec">🕒 سجل الحضور الشهري بالـ GPS</li>
+        <li class="nav-item" data-sec="usersMgmt">👥 إدارة المستخدمين والطاقم</li>
+        <li class="nav-item" data-sec="settingsSec">⚙️ الإعدادات وإصلاح البرنامج</li>
+    </ul>
+    <div class="sidebar-footer">
+        <div id="currentUserBadge">متصل بالسحابة 🟢</div>
+        <button type="button" id="logoutBtn" class="btn btn-danger" style="width:100%; margin-top:8px; justify-content:center;">تسجيل خروج</button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <button type="button" id="openSideBtn" class="menu-toggle">☰</button>
+            <h2 id="pageTitle" style="font-size:18px;">لوحة القيادة ورادار التتبع الحي</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="globalSearch" placeholder="🔍 بحث برقم التراك أو الهاتف..." style="width:210px;">
+            <button type="button" id="refreshBtn" class="btn btn-success">🔄 تحديث السحابة</button>
+        </div>
+    </div>
+
+    <section id="dashboard" class="section active">
+        <div class="grid-stats">
+            <div class="stat-card"><h3>إجمالي الشحنات الفعلية</h3><div class="val" id="stTotal">0</div></div>
+            <div class="stat-card"><h3>تم التسليم / السحب</h3><div class="val" id="stDelivered" style="color:var(--success)">0</div></div>
+            <div class="stat-card"><h3>قيد التنفيذ / مع الطاقم</h3><div class="val" id="stPending" style="color:var(--primary)">0</div></div>
+            <div class="stat-card"><h3>مرتجع / كنسل / مؤجل</h3><div class="val" id="stCancelled" style="color:var(--danger)">0</div></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h3>🛰️ رادار تتبع المناديب والسائقين والشحنات (GPS حقيقي)</h3>
+                <button type="button" id="shareGpsBtn" class="btn btn-primary">📍 إرسال موقعي الحالي للرادار</button>
+            </div>
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <section id="newShipment" class="section">
+        <div class="card">
+            <h3 style="margin-bottom:14px;">➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>الحساب / التاجر</label><select id="shMerchant"></select></div>
+                <div class="form-group">
+                    <label>نوع العملية</label>
+                    <select id="shType">
+<option value="delivery">تسليم شحنة (Delivery)</option>
+                        <option value="pickup">سحب بيك أب من التاجر (Pickup)</option>
+                        <option value="return_pickup">سحب شحنة مُسلمة سترجع (Return Pickup)</option>
+                        <option value="exchange">استبدال منتج (Exchange)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>اسم العميل</label><input type="text" id="shName"></div>
+                <div class="form-group"><label>رقم الهاتف</label><input type="text" id="shPhone"></div>
+                <div class="form-group"><label>الآريا (المنطقة)</label><select id="shArea"></select></div>
+                <div class="form-group"><label>العنوان بالتفصيل</label><input type="text" id="shAddress"></div>
+                <div class="form-group"><label>وصف المنتج (Item)</label><input type="text" id="shItem"></div>
+                <div class="form-group"><label>عدد القطع (Pieces)</label><input type="number" id="shPieces" value="1"></div>
+                <div class="form-group"><label>المبلغ المطلوب (COD)</label><input type="number" id="shCod" value="0"></div>
+                <div class="form-group"><label>إسناد للمندوب</label><select id="shCourier"></select></div>
+                <div class="form-group"><label>السائق المرافق (الطاقم)</label><select id="shDriver"></select></div>
+            </div>
+            <div style="margin-top:14px;">
+                <label>📍 تحديد اللوكيشن الدقيق على الخريطة:</label>
+                <div style="display:flex; gap:8px; margin:8px 0;">
+                    <button type="button" id="pickGpsBtn" class="btn btn-dark">🎯 التقاط موقعي الحالي GPS</button>
+                    <input type="text" id="shCoords" readonly placeholder="إحداثيات الموقع" style="max-width:240px;">
+                </div>
+                <div id="pickMap"></div>
+            </div>
+            <button type="button" id="saveShipmentBtn" class="btn btn-success" style="margin-top:14px; padding:12px 24px;">💾 حفظ وإصدار البوليصة السحابية</button>
+        </div>
+    </section>
+
+    <section id="shipmentsList" class="section">
+        <div class="card">
+            <div class="card-header">
+                <h3>📦 سجل الشحنات الفعلي والأرشيف</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="expAllBtn" class="btn btn-success">📊 تصدير Excel</button>
+                    <button type="button" onclick="window.print()" class="btn btn-dark">📄 طباعة / PDF</button>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>التراك</th><th>الحساب</th><th>العملية</th><th>العميل</th>
+                        <th>المنطقة والعنوان</th><th>المنتج</th><th>الطاقم</th><th>الحالة</th><th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="shipmentsTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="accountsPortal" class="section">
+        <div class="card">
+            <div class="card-header">
+                <h3>🏢 بوابة الحسابات المخصصة</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <select id="accountFilterSelect" style="width:210px;"></select>
+                    <button type="button" id="expAccBtn" class="btn btn-success">📊 سحب شيت Excel</button>
+                    <button type="button" onclick="window.print()" class="btn btn-danger">📄 كشف PDF</button>
+                </div>
+            </div>
+            <div id="accountSummary" style="margin-bottom:10px; font-weight:bold; color:var(--primary);"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>التراك</th><th>العملية</th><th>العميل</th><th>العنوان</th>
+                        <th>المنتج</th><th>المبلغ</th><th>الحالة</th><th>الصور</th>
+                    </tr>
+                </thead>
+                <tbody id="accountTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="courierField" class="section">
+        <div class="card">
+            <div class="card-header">
+                <h3>📱 تشغيل المندوب والسائق (QR & صور)</h3>
+                <button type="button" id="scanQrBtn" class="btn btn-primary">📷 فتح كاميرا الهاتف لمسح QR</button>
+            </div>
+            <div id="qrReader" style="width:100%; max-width:340px; margin:10px auto;"></div>
+            <div class="form-grid" style="margin-top:14px;">
+                <div class="form-group"><label>رقم التراك</label><input type="text" id="fieldTrackInput" placeholder="AMZ-100001"></div>
+                <div class="form-group">
+                    <label>تحديث الحالة</label>
+                    <select id="fieldStatusSelect">
+                        <option value="picked_up">تم الاستلام (بيك أب / سحب مرتجع)</option>
+                        <option value="delivered">تم التسليم بنجاح</option>
+                        <option value="cancelled">كنسل</option>
+                        <option value="postponed">تأجيل</option>
+                        <option value="address_changed">تغيير عنوان</option>
+                        <option value="delivery_failed">فشل التوصيل</option>
+                        <option value="merchant_not_ready">التاجر غير جاهز</option>
+                        <option value="merchant_postponed">التاجر أجّل</option>
+                    </select>
+                </div>
+            </div>
+            <div id="extraStatusBox" class="form-grid" style="margin-top:10px; display:none;">
+                <div class="form-group" id="postponeDateGroup" style="display:none;"><label>تأجيل إلى:</label><input type="datetime-local" id="fieldPostponeDate"></div>
+                <div class="form-group"><label>ملاحظات / العنوان الصحيح:</label><input type="text" id="fieldNotes"></div>
+            </div>
+            <div class="form-grid" style="margin-top:14px; background:#f8fafc; padding:14px; border-radius:8px; border:1px dashed #94a3b8;">
+                <div class="form-group"><label>📸 تصوير حالة المنتج:</label><input type="file" id="productPhotoInput" accept="image/*" capture="environment"></div>
+                <div class="form-group"><label>📸 تصوير البوليصة:</label><input type="file" id="waybillPhotoInput" accept="image/*" capture="environment"></div>
+            </div>
+            <button type="button" id="submitFieldBtn" class="btn btn-success" style="margin-top:14px; width:100%; justify-content:center; padding:14px;">✅ تأكيد الحركة ورفع الصور للسحابة</button>
+        </div>
+    </section>
+
+    <section id="attendanceSec" class="section">
+        <div class="card">
+            <div class="card-header">
+                <h3>🕒 سجل الحضور والانصراف الشهري بالـ GPS</h3>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" id="attInBtn" class="btn btn-success">🟢 حضور الآن</button>
+                    <button type="button" id="attOutBtn" class="btn btn-danger">🔴 انصراف الآن</button>
+                    <button type="button" id="expAttBtn" class="btn btn-dark">📊 تصدير Excel</button>
+                </div>
+            </div>
+            <table>
+                <thead><tr><th>الاسم</th><th>التاريخ</th><th>الحضور</th><th>الانصراف</th><th>الموقع</th></tr></thead>
+                <tbody id="attendanceTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="usersMgmt" class="section">
+        <div class="card">
+            <h3 style="margin-bottom:14px;">👥 إنشاء حساب جديد</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>الاسم / الشركة</label><input type="text" id="uName"></div>
+                <div class="form-group"><label>اسم المستخدم</label><input type="text" id="uUsername"></div>
+                <div class="form-group"><label>كلمة المرور</label><input type="text" id="uPassword"></div>
+                <div class="form-group"><label>كود الحماية (PIN)</label><input type="text" id="uPin" value="0000" maxlength="6"></div>
+                <div class="form-group">
+                    <label>نوع الحساب</label>
+                    <select id="uRole">
+                        <option value="merchant">تاجر / شركة (أمازون، كارفور، توبي...)</option>
+                        <option value="courier">مندوب توصيل</option>
+                        <option value="driver">سائق سيارة</option>
+                        <option value="staff">موظف مخزن / تشغيل</option>
+                        <option value="admin">مالك / مدير</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>بادئة التراك (AMZ, CRF)</label><input type="text" id="uPrefix" value="FP" maxlength="5"></div>
+                <div class="form-group"><label>الهاتف</label><input type="text" id="uPhone"></div>
+            </div>
+            <button type="button" id="createUserBtn" class="btn btn-primary" style="margin-top:14px;">➕ حفظ الحساب</button>
+        </div>
+        <div class="card">
+            <h3>الحسابات المسجلة</h3>
+            <table>
+                <thead><tr><th>الاسم</th><th>المستخدم</th><th>الوظيفة</th><th>التراك</th><th>الهاتف</th><th>إجراء</th></tr></thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="settingsSec" class="section">
+        <div class="card">
+            <h3 style="margin-bottom:14px;">⚙️ الإعدادات وصيانة البرنامج</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>إضافة منطقة (آريا) جديدة:</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="newAreaName" placeholder="اسم المنطقة">
+                        <button type="button" id="addAreaBtn" class="btn btn-primary">إضافة</button>
+                    </div>
+                </div>
+FastPickup 🚚
+
+رقم التتبع:-
+
+
+
+العميل: -
+الهاتف: -
+العنوان: -
+
+
+المنتج: -
+القطع: 1
+
+التحصيل: 0 ج.م
+
+
+🔵 طباعة بلوتوث
+🖨️ طباعة نظام
+إغلاق
