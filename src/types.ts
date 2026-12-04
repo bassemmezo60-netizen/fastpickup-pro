@@ -1,307 +1,184 @@
-export type UserRole = 'admin' | 'employee' | 'courier' | 'driver' | 'merchant' | 'company';
+export type PriorityLevel = 'urgent' | 'high' | 'normal';
+
+export type PickupStatus =
+  | 'pending'           // في الانتظار - لم يسند بعد
+  | 'assigned'          // تم الإسناد للمندوب
+  | 'on_way'            // المندوب في الطريق للتاجر
+  | 'arrived'           // المندوب وصل لمقر التاجر
+  | 'counting'          // جاري عد ومسح الشحنات
+  | 'picked_up'         // تم الاستلام بنجاح من التاجر
+  | 'delivered_to_hub'  // تم التوريد لمقر/مخزن شركة الشحن
+  | 'cancelled';        // ملغي / تعذر الاستلام
+
+export type VehicleType = 'motorcycle' | 'van' | 'car' | 'bicycle';
+
+export interface Courier {
+  id: string;
+  name: string;
+  code: string;           // كود المندوب مثل C-101
+  username: string;       // اسم المستخدم للدخول
+  password: string;       // كلمة المرور أو PIN للدخول
+  phone: string;
+  email?: string;
+  avatar: string;
+  vehicleType: VehicleType;
+  vehiclePlate: string;
+  zone: string;           // المنطقة الرئيسية
+  status: 'active' | 'busy' | 'offline';
+  currentLocationName: string;
+  lat?: number;
+  lng?: number;
+  activeTasksCount: number;
+  completedTodayCount: number;
+  batteryLevel?: number;
+  rating?: number;
+}
+
+export interface Merchant {
+  id: string;
+  name: string;           // اسم التاجر / المسؤول
+  storeName: string;      // اسم المتجر أو البراند
+  code: string;           // كود التاجر مثل M-501
+  phone: string;
+  altPhone?: string;
+  city: string;
+  zone: string;
+  address: string;
+  landmark?: string;      // علامة مميزة
+  lat?: number;
+  lng?: number;
+  category: string;       // فئة المنتجات (ملابس، إلكترونيات، مستحضرات...)
+  notes?: string;         // ملاحظات التاجر
+  totalPickupsCompleted: number;
+}
+
+export interface PickupTaskHistoryItem {
+  id: string;
+  timestamp: string;
+  action: string;
+  status: PickupStatus;
+  note?: string;
+  performedBy: string;
+}
+
+export interface PickupTask {
+  id: string;
+  code: string;                 // e.g., PK-1092
+  merchantId: string;
+  merchant: Merchant;
+  courierId?: string | null;
+  courier?: Courier | null;
+  createdAt: string;
+  scheduledTime: string;        // مثلاً: اليوم 2:00 م - 4:00 م
+  priority: PriorityLevel;
+  expectedParcelsCount: number;
+  actualParcelsCount: number;
+  status: PickupStatus;
+  cancellationReason?: string;
+  scannedBarcodes: string[];
+  notes?: string;
+  merchantSignature?: string;    // Base64 data URL
+  proofPhotoUrl?: string;       // Base64 photo
+  receiptNumber?: string;
+  completedAt?: string;
+  deliveredToHubAt?: string;
+  history: PickupTaskHistoryItem[];
+}
+
+export interface ActivityEvent {
+  id: string;
+  timestamp: string;
+  type: 'dispatch' | 'status_change' | 'scan' | 'completed' | 'cancelled' | 'alert';
+  courierName?: string;
+  merchantName: string;
+  taskCode: string;
+  title: string;
+  details: string;
+}
 
 export interface Company {
   id: string;
   name: string;
   username: string;
-  password?: string;
-  trackPrefix: string;
-  phone?: string;
+  password: string;
+  phone: string;
+  trackingPrefix: string; // e.g., SHP-, AMZ-
+  nextSequence: number;
+  isActive: boolean;
   createdAt: string;
 }
 
-export type EmployeePermission =
-  | 'qr_center'
-  | 'pickup_orders'
-  | 'pickups_returns'
-  | 'deliveries'
-  | 'field_radar'
-  | 'route_nav'
-  | 'warehouse'
-  | 'warehouse_stock'
-  | 'attendance'
-  | 'archive_ops'
-  | 'archive_cloud'
-  | 'system_logs'
-  | 'fleet_merchants'
-  | 'diagnostics'
-  | 'users_mgmt'
-  | 'settings'
-  | 'companies';
-
-export type MissionType = 'pickup' | 'pull' | 'return';
-
-export type MissionStatus =
-  | 'pending'
-  | 'assigned'
-  | 'en_route'
-  | 'arrived'
-  | 'completed'
-  | 'delivered_to_hub'
-  | 'warehouse_stocked'
-  | 'cancelled'
-  | 'merchant_not_ready'
-  | 'postponed';
-
-export type DeliveryStatus =
-  | 'pending'
-  | 'assigned'
+export type ShipmentStatus =
+  | 'pending_pickup'
+  | 'picked_up'
+  | 'in_warehouse'
   | 'out_for_delivery'
   | 'delivered'
-  | 'returned'
-  | 'postponed'
-  | 'cancelled';
+  | 'returned';
 
-export interface AuthUser {
-  id: string;
-  username: string;
-  fullName: string;
-  role: UserRole;
-  phone?: string;
-  zone?: string;
-  address?: string;
-  driverName?: string;
-  driverPhone?: string;
-  vehiclePlate?: string;
-  vehicleType?: string;
-  jobTitle?: string;
-  permissions?: EmployeePermission[];
-  trackAccountCode?: string;
-  lat?: number;
-  lng?: number;
-  heading?: number;
-  speedKmh?: number;
-  gpsAccuracy?: number;
-  gpsActive?: boolean;
-}
-
-export interface Courier {
-  id: string;
-  username: string;
-  fullName: string;
-  phone: string;
-  zone: string;
-  driverName: string;
-  driverPhone: string;
-  vehiclePlate: string;
-  vehicleType: string;
-  lat: number;
-  lng: number;
-  heading?: number;
-  speedKmh?: number;
-  gpsAccuracy?: number;
-  gpsActive?: boolean;
-  lastSeenAt?: string;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface Driver {
-  id: string;
-  username: string;
-  fullName: string;
-  phone: string;
-  vehicleType: string;
-  vehiclePlate: string;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface Employee {
-  id: string;
-  username: string;
-  fullName: string;
-  phone: string;
-  jobTitle: string;
-  permissions: EmployeePermission[];
-  trackAccountCode?: string;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface Merchant {
-  id: string;
-  username: string;
-  fullName: string;
-  phone: string;
-  address: string;
-  zone: string;
-  trackAccountCode: string;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface ShipmentItem {
+export interface Shipment {
   id: string;
   trackingNumber: string;
-  customerName: string;
-  address: string;
-  codAmount: number;
-  scannedByAi: boolean;
-  companyId?: string;
+  companyId?: string | null;
   companyName?: string;
-  createdAt: string;
-}
-
-export interface MissionMedia {
-  id: string;
-  type: 'product_photo' | 'waybill_photo' | 'warehouse_photo' | 'signature';
-  filename: string;
-  mimeType: string;
-  url: string;
-  label?: string;
-  createdAt: string;
-}
-
-export interface Mission {
-  id: string;
-  missionCode: string;
-  missionType: MissionType;
-  status: MissionStatus;
-  courierId: string | null;
-  courierName: string;
-  driverId?: string | null;
-  driverName?: string;
-  driverPhone?: string;
-  vehiclePlate?: string;
-  merchantId?: string | null;
-  merchantName: string;
-  merchantPhone: string;
-  address: string;
-  expectedCount: number;
-  notes: string;
-  trackCode?: string;
-  statusReason?: string;
-  postponedTo?: string;
-  warehouseRack?: string;
-  warehouseShelvedAt?: string;
-  archived?: boolean;
-  locationUrl?: string;
-  lat?: number;
-  lng?: number;
-  shipments: ShipmentItem[];
-  media: MissionMedia[];
-  receiptCode?: string;
-  totalCod: number;
-  createdAt: string;
-  completedAt?: string;
-}
-
-export interface DeliveryShipment {
-  id: string;
-  trackingNumber: string;
-  customerName: string;
-  customerPhone: string;
-  address: string;
+  senderName: string;
+  senderPhone: string;
+  recipientName: string;
+  recipientPhone: string;
+  recipientAddress: string;
+  zone: string;
+  city: string;
   codAmount: number;
-  status: DeliveryStatus;
-  courierId: string | null;
-  courierName: string;
-  driverId?: string | null;
-  driverName?: string;
-  driverPhone?: string;
-  vehiclePlate?: string;
-  merchantId?: string | null;
-  merchantName: string;
-  notes: string;
-  statusReason?: string;
-  warehouseRack?: string;
-  archived?: boolean;
-  lat?: number;
-  lng?: number;
-  media: MissionMedia[];
+  shippingFee: number;
+  weightKg: number;
+  piecesCount: number;
+  productDescription: string;
+  status: ShipmentStatus;
+  courierId?: string | null;
+  courierName?: string;
+  pickupId?: string;
+  warehouseBin?: string;
+  notes?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface AttendanceEntry {
+export type AttendanceStatus = 'present' | 'late' | 'absent' | 'leave';
+
+export interface AttendanceRecord {
   id: string;
-  userId: string;
-  userName: string;
-  userRole: UserRole;
-  action: 'check_in' | 'check_out';
-  timestamp: string;
-  notes: string;
-  vehiclePlate?: string;
-  lat?: number;
-  lng?: number;
-  locationUrl?: string;
+  personId: string;
+  personName: string;
+  personRole: 'courier' | 'warehouse' | 'dispatcher' | 'admin';
+  date: string; // YYYY-MM-DD
+  checkInTime?: string;
+  checkOutTime?: string;
+  status: AttendanceStatus;
+  zone?: string;
+  notes?: string;
 }
 
-export interface ActivityEntry {
+export type AppUserRole = 'admin' | 'dispatcher' | 'warehouse' | 'accountant';
+
+export interface AppUser {
   id: string;
-  timestamp: string;
-  actorId: string;
-  actorName: string;
-  actorRole: UserRole;
-  actionType: string;
-  summary: string;
-  targetId?: string;
+  fullName: string;
+  username: string;
+  password: string;
+  phone: string;
+  role: AppUserRole;
+  zone?: string;
+  isActive: boolean;
+  createdAt: string;
 }
 
-export interface SystemSettings {
-  companyName: string;
-  companyLogoEmoji: string;
-  companySubtitle: string;
-  announcementBanner: string;
-  loginWelcomeTitle: string;
-  loginWelcomeSubtitle: string;
-  receiptHeaderText: string;
-  receiptFooterText: string;
-  dispatchNoteTemplate: string;
-  whatsappTemplate: string;
-  pickupLabel: string;
-  pullLabel: string;
-  returnLabel: string;
-  courierAppTitle: string;
-  merchantPortalTitle: string;
-  currencyLabel: string;
-  customReasons: string[];
-  shipmentConditions: string[];
-  warehouseZones: string[];
-  defaultExpectedCount: number;
-  gpsPollIntervalSec: number;
-  maxCodLimit: number;
-  requireProductPhoto: boolean;
-  requireSignature: boolean;
-  enableWhatsAppShare: boolean;
-  autoArchiveAfterHub: boolean;
-  allowMerchantLocationLink: boolean;
-  allowCourierQuickScan: boolean;
-  allowAutoWaybillCamera: boolean;
-  accentTheme: 'amber' | 'emerald' | 'sky' | 'rose';
-}
-
-export interface DiagnosticsReport {
-  timestamp: string;
-  serverHealthy: boolean;
-  aiScannerConfigured: boolean;
-  cloudStorageActive: boolean;
-  supabaseTablesReady?: boolean;
-  storageBucketReady?: boolean;
-  supabaseRealtimeActive?: boolean;
-  supabasePermissionDenied?: boolean;
-  supabaseKeyRole?: string;
-  missingTables?: string[];
-  activeSseClients: number;
-  counts: {
-    couriers: number;
-    activeCouriers: number;
-    drivers: number;
-    employees: number;
-    merchants: number;
-    missions: number;
-    deliveries: number;
-    mediaFiles: number;
-    attendanceToday: number;
-    activities: number;
-  };
-  uploadsBytes: number;
-}
-
-export interface ScannedWaybill {
-  trackingNumber: string;
-  customerName: string;
-  address: string;
-  codAmount: number;
+export interface UserSession {
+  isLoggedIn: boolean;
+  role: 'admin' | 'courier' | 'company';
+  courierId?: string; // if role === 'courier'
+  companyId?: string; // if role === 'company'
+  trackingPrefix?: string; // if role === 'company'
+  userId?: string;
+  username: string;
+  displayName: string;
 }

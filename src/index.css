@@ -1,42 +1,139 @@
 @import "tailwindcss";
-
-@theme {
-  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-}
+@import "leaflet/dist/leaflet.css";
 
 @layer base {
-  html {
-    font-family: var(--font-sans);
-    background-color: #09090b;
-    color: #f4f4f5;
+  * {
+    font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-
-  button,
-  [role="button"] {
-    cursor: pointer;
+  
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Leaflet Dark Theme Overrides */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #0f172a;
+  font-family: 'Cairo', sans-serif !important;
+  z-index: 10;
 }
 
-/* Custom subtle dark scrollbars */
+.leaflet-popup-content-wrapper {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border-radius: 14px !important;
+  border: 1px solid #334155 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+
+.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+  padding: 6px !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #ffffff !important;
+}
+
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: rgba(15, 23, 42, 0.6);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 3px;
+  background: rgba(71, 85, 105, 0.6);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(100, 116, 139, 0.9);
+}
+
+/* Barcode Scanner animation */
+@keyframes laserSweep {
+  0% {
+    top: 5%;
+    opacity: 0.8;
+  }
+  50% {
+    top: 90%;
+    opacity: 1;
+  }
+  100% {
+    top: 5%;
+    opacity: 0.8;
+  }
+}
+
+.animate-laser {
+  animation: laserSweep 2s infinite ease-in-out;
+}
+
+/* Pulse radar ring animation */
+@keyframes radarPing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-radar {
+  animation: radarPing 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  body.printing-waybills * {
+    visibility: hidden !important;
+  }
+
+  body.printing-waybills #waybill-print-root,
+  body.printing-waybills #waybill-print-root * {
+    visibility: visible !important;
+  }
+
+  body.printing-waybills #waybill-print-root {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .waybill-page-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .waybill-thermal-break {
+    break-after: page;
+    page-break-after: always;
+  }
 }

@@ -1,6 +1,6 @@
 {
-  "name": "FastPickup — إدارة السحب والتوصيل",
-  "description": "نظام فاست بيك أب لإدارة عمليات السحب والمرتجعات والشحنات بالذكاء الاصطناعي في الوقت الفعلي.",
-  "requestFramePermissions": ["camera", "geolocation"],
+  "name": "FastPickup - نظام سحب البيك أب ومتابعة المناديب",
+  "description": "منصة متكاملة لإدارة وسحب شحنات البيك أب من التجار، إسناد العناوين للمناديب على الهاتف، ومراقبة العمليات الحية لحظياً لشركات الشحن",
+  "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
