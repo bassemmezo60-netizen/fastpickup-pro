@@ -149,9 +149,14 @@ btnLogin.onclick = async function() {
   }
 };
 
-function startApp(){
-loginScreen.style.display='none';uBadge.textContent=me.name+' ('+me.role+')';
-if(!map1){map1=L.map('map').setView([30.0444,31.2357],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map1);}
+function startApp() {
+  loginScreen.style.display = 'none';
+  uBadge.textContent = me.name + ' (' + me.role + ')';
+  if (!map1) { map1 = L.map('map').setView([30.0444, 31.2357], 11); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map1); }
+  if (!map2) { map2 = L.map('pickMap').setView([30.0444, 31.2357], 11); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map2); map2.on('click', e => { if (pinM) map2.removeLayer(pinM); pinM = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map2); fCoords.value = e.latlng.lat.toFixed(5) + ',' + e.latlng.lng.toFixed(5); }); }
+  loadAll();
+}
+
 async function loadAll() {
   const res = await Promise.all([
     api('users?order=id.asc'),
