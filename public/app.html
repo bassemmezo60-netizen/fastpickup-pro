@@ -132,13 +132,21 @@ if(!r.ok)throw new Error(await r.text());
 const t=await r.text();return t?JSON.parse(t):[];
 }
 
-btnLogin.onclick=async()=>{
-lMsg.textContent='جاري التحقق...';
-try{
-const d=await api(users?username=eq.${encodeURIComponent(uIn.value.trim())}&password=eq.${encodeURIComponent(pIn.value.trim())}&security_pin=eq.${encodeURIComponent(pinIn.value.trim())});
-if(d.length){me=d[0];localStorage.setItem('fp_me',JSON.stringify(me));startApp();}
-else lMsg.textContent='بيانات الدخول غير صحيحة';
-}catch(e){lMsg.textContent='خطأ: '+e.message;}
+btnLogin.onclick = async function() {
+  lMsg.textContent = 'جاري التحقق...';
+  try {
+    const q = 'users?username=eq.' + encodeURIComponent(uIn.value.trim()) + '&password=eq.' + encodeURIComponent(pIn.value.trim()) + '&security_pin=eq.' + encodeURIComponent(pinIn.value.trim());
+    const d = await api(q);
+    if (d.length) {
+      me = d[0];
+      localStorage.setItem('fp_me', JSON.stringify(me));
+      startApp();
+    } else {
+      lMsg.textContent = 'بيانات الدخول غير صحيحة';
+    }
+  } catch (e) {
+    lMsg.textContent = 'خطأ: ' + e.message;
+  }
 };
 
 function startApp(){
