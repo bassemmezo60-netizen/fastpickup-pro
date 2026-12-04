@@ -1,13 +1,14 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>FastPickup ERP | نظام الشحن السحابي</title>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
-    <script src="https://unpkg.com"></script>
-    <script src="https://cloudflare.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
         :root { --primary: #2563eb; --dark: #0f172a; --sidebar: #1e293b; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --warning: #d97706; }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
@@ -133,8 +134,3 @@
             <div id="map"></div>
         </div>
     </section>
-
-    <section id="newShipment" class="section">
-        <div class="card">
-            <h3 style="margin-bottom:14px;">➕ إنشاء بوليصة / طلب بيك أب / سحب مرتجع</h3>
-            <div class="form-grid">
